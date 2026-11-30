@@ -68,9 +68,9 @@ main>p.note{margin-top:0;margin-bottom:18px}
 #clearApp{background:#292522!important}
 footer{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 
-footer.app-footer{position:relative;display:flex;align-items:center;justify-content:center;min-height:76px;padding:25px 64px 25px 18px;text-align:center}
+footer.app-footer{position:fixed;right:18px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:3;display:flex;align-items:center;justify-content:flex-end;min-height:0;padding:0;pointer-events:none}
 .app-footer .footer-title{font-size:11px;color:#888}
-.share-menu-button{position:absolute;right:16px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:42px;height:42px;min-width:42px;margin:0;padding:10px;border:1px solid #e4dcd6;border-radius:50%;background:#fff;color:#51443d;box-shadow:0 2px 8px rgba(66,45,32,.08);touch-action:manipulation}
+.share-menu-button{position:relative;right:auto;top:auto;transform:none;display:flex;align-items:center;justify-content:center;width:38px;height:38px;min-width:38px;margin:0;padding:9px;pointer-events:auto;border:1px solid #e4dcd6;border-radius:50%;background:#fff;color:#51443d;box-shadow:0 2px 8px rgba(66,45,32,.08);touch-action:manipulation}
 .share-menu-button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .share-dialog{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.42)}
 .share-dialog[hidden]{display:none}
@@ -168,7 +168,6 @@ footer.app-footer{position:relative;display:flex;align-items:center;justify-cont
 </section>
 </main>
 <footer class="app-footer">
-  <span class="footer-title">Francfranc商品検索アプリ</span>
   <button type="button" id="shareMenuButton" class="share-menu-button" aria-label="アプリのリンクを共有" aria-haspopup="dialog" aria-expanded="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
   </button>
