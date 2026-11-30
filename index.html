@@ -68,6 +68,25 @@ main>p.note{margin-top:0;margin-bottom:18px}
 #clearApp{background:#292522!important}
 footer{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 
+footer.app-footer{position:relative;display:flex;align-items:center;justify-content:center;min-height:76px;padding:25px 64px 25px 18px;text-align:center}
+.app-footer .footer-title{font-size:11px;color:#888}
+.share-menu-button{position:absolute;right:16px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:42px;height:42px;min-width:42px;margin:0;padding:10px;border:1px solid #e4dcd6;border-radius:50%;background:#fff;color:#51443d;box-shadow:0 2px 8px rgba(66,45,32,.08);touch-action:manipulation}
+.share-menu-button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.share-dialog{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.42)}
+.share-dialog[hidden]{display:none}
+.share-dialog-panel{width:min(100%,360px);padding:18px;background:#fff;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.2)}
+.share-dialog-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;font-size:16px}
+.share-close-button{width:36px;height:36px;min-width:36px;margin:0;padding:0;border:0;border-radius:50%;background:#f2efec;color:#51443d;font-size:25px;line-height:1}
+.share-choice{display:block;width:100%;margin:10px 0 0;padding:14px;border:1px solid #e5dcd5;border-radius:10px;background:#faf8f6;color:#333;font-size:15px;text-align:left}
+.share-choice:active{background:#f0e9e4}
+.share-feedback{min-height:1.4em;margin:10px 2px 0;color:#5b725e;font-size:13px;text-align:center}
+.share-qr-caption{font-size:13px;line-height:1.6;text-align:center}
+.share-qr-code{display:flex;justify-content:center;align-items:center;min-height:230px;padding:12px;background:#fff}
+.share-qr-code img,.share-qr-code canvas{max-width:100%;height:auto!important}
+.share-qr-url{overflow-wrap:anywhere;color:#777;font-size:11px;text-align:center}
+.share-secondary{text-align:center}
+
+
 
 /* Compact rank labels for image-search results */
 .result-rank{display:inline-flex;align-items:center;justify-content:center;min-width:38px;padding:3px 7px;margin:0 0 7px;border-radius:6px;background:#eee8e3;color:#51443d;font-size:12px;font-weight:700;line-height:1.35}
@@ -148,10 +167,110 @@ footer{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 <svg class="barcode" id="barcode" viewBox="0 0 320 110" role="img" aria-label="バーコードは未生成です"></svg>
 </section>
 </main>
-<footer>Francfranc 商品検索
+<footer class="app-footer">
+  <span class="footer-title">Francfranc商品検索アプリ</span>
+  <button type="button" id="shareMenuButton" class="share-menu-button" aria-label="アプリのリンクを共有" aria-haspopup="dialog" aria-expanded="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+  </button>
 </footer>
+<div id="shareDialog" class="share-dialog" role="dialog" aria-modal="true" aria-labelledby="shareDialogTitle" hidden>
+  <div class="share-dialog-panel">
+    <div class="share-dialog-heading">
+      <strong id="shareDialogTitle">アプリを共有</strong>
+      <button type="button" id="closeShareDialog" class="share-close-button" aria-label="閉じる">×</button>
+    </div>
+    <div id="shareMenuChoices">
+      <button type="button" id="copyAppUrl" class="share-choice">URLをコピーする</button>
+      <button type="button" id="showAppQr" class="share-choice">リンクのQRコードを表示する</button>
+      <p id="shareFeedback" class="share-feedback" role="status" aria-live="polite"></p>
+    </div>
+    <div id="shareQrView" hidden>
+      <p class="share-qr-caption">このQRコードを読み取ると、Francfranc商品検索アプリを開けます。</p>
+      <div id="shareQrCode" class="share-qr-code"></div>
+      <p class="share-qr-url">https://da20041110-del.github.io/francfranc-product-finder/</p>
+      <p id="shareQrFeedback" class="share-feedback" role="status"></p>
+      <button type="button" id="backToShareChoices" class="share-choice share-secondary">戻る</button>
+    </div>
+  </div>
+</div>
 
 <script>
+
+// Footer share menu: copy the canonical production URL or display its QR code.
+(function(){
+  const APP_URL='https://da20041110-del.github.io/francfranc-product-finder/';
+  const dialog=document.getElementById('shareDialog');
+  const openButton=document.getElementById('shareMenuButton');
+  const closeButton=document.getElementById('closeShareDialog');
+  const menu=document.getElementById('shareMenuChoices');
+  const qrView=document.getElementById('shareQrView');
+  const qrContainer=document.getElementById('shareQrCode');
+  const feedback=document.getElementById('shareFeedback');
+  const qrFeedback=document.getElementById('shareQrFeedback');
+  let qrLibraryPromise=null;
+  function openDialog(){
+    dialog.hidden=false;
+    openButton.setAttribute('aria-expanded','true');
+    menu.hidden=false;qrView.hidden=true;feedback.textContent='';
+    closeButton.focus();
+  }
+  function closeDialog(){
+    dialog.hidden=true;
+    openButton.setAttribute('aria-expanded','false');
+    openButton.focus();
+  }
+  openButton.addEventListener('click',openDialog);
+  closeButton.addEventListener('click',closeDialog);
+  dialog.addEventListener('click',e=>{if(e.target===dialog)closeDialog();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.hidden)closeDialog();});
+  async function copyText(text){
+    if(navigator.clipboard&&window.isSecureContext){
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    const field=document.createElement('textarea');
+    field.value=text;field.setAttribute('readonly','');
+    field.style.position='fixed';field.style.opacity='0';field.style.pointerEvents='none';
+    document.body.appendChild(field);field.select();field.setSelectionRange(0,field.value.length);
+    const copied=document.execCommand('copy');
+    field.remove();
+    if(!copied)throw new Error('コピーを利用できませんでした');
+  }
+  document.getElementById('copyAppUrl').addEventListener('click',async()=>{
+    feedback.textContent='コピーしています…';
+    try{await copyText(APP_URL);feedback.textContent='URLをコピーしました。';}
+    catch(error){feedback.textContent='コピーできませんでした。ブラウザの共有機能をご利用ください。';}
+  });
+  function loadQrLibrary(){
+    if(window.QRCode)return Promise.resolve();
+    if(!qrLibraryPromise){
+      qrLibraryPromise=new Promise((resolve,reject)=>{
+        const script=document.createElement('script');
+        script.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+        script.async=true;
+        script.onload=()=>window.QRCode?resolve():reject(new Error('QRコード機能を読み込めませんでした'));
+        script.onerror=()=>reject(new Error('QRコード機能を読み込めませんでした'));
+        document.head.appendChild(script);
+      }).catch(error=>{qrLibraryPromise=null;throw error;});
+    }
+    return qrLibraryPromise;
+  }
+  document.getElementById('showAppQr').addEventListener('click',async()=>{
+    menu.hidden=true;qrView.hidden=false;qrFeedback.textContent='QRコードを準備しています…';
+    qrContainer.replaceChildren();
+    try{
+      await loadQrLibrary();
+      new window.QRCode(qrContainer,{text:APP_URL,width:220,height:220,colorDark:'#292522',colorLight:'#ffffff',correctLevel:window.QRCode.CorrectLevel.M});
+      qrFeedback.textContent='';
+    }catch(error){
+      qrFeedback.textContent='QRコードを表示できませんでした。通信環境を確認して、もう一度お試しください。';
+    }
+  });
+  document.getElementById('backToShareChoices').addEventListener('click',()=>{
+    qrView.hidden=true;menu.hidden=false;feedback.textContent='';
+  });
+})();
+
 window.addEventListener('error',function(event){
   const status=document.getElementById('photoStatus');
   if(status){status.className='status error';status.textContent='アプリ内エラー：'+(event.message||'原因不明')+'（行 '+(event.lineno||'?')+'）';}
