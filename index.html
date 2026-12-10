@@ -302,6 +302,9 @@ clearAppButton.addEventListener('click',()=>{
   document.getElementById('barcodeCard').style.display='none';
   document.getElementById('barcode').innerHTML='';
   document.getElementById('barcodeStatus').textContent='品番を入力すると、チェックデジットを確認してバーコードを表示します。';
+  let selectedName=document.getElementById('selectedProductName');
+  if(!selectedName){selectedName=document.createElement('p');selectedName.id='selectedProductName';selectedName.style.fontWeight='700';barcodeCard.insertBefore(selectedName,codeWarning);}
+  selectedName.textContent=p.title||'商品名未取得';
   const officialLink=document.getElementById('officialProductLink');
   officialLink.href='#';
   officialLink.hidden=true;
@@ -323,7 +326,7 @@ document.getElementById('clearCategories').addEventListener('click',()=>{
 });
 // Update text-search results immediately whenever a category checkbox changes.
 categoryChoices.forEach(el=>el.addEventListener('change',renderCatalog));
-function getSelectedCategories(){const selected=categoryChoices.filter(el=>el.checked).map(el=>el.value);return selected.length?selected:categoryChoices.map(el=>el.value);}
+function getSelectedCategories(){const selected=categoryChoices.filter(el=>el.checked).map(el=>el.value);return selected.length===categoryChoices.length?[]:selected;}
 function getProductCode(p){
   // The only accepted source is the 13-digit 品番 displayed on the official product page.
   // Never normalize, infer, or fall back to a URL slug or structured SKU.
@@ -389,57 +392,63 @@ let imageFeaturesLoadError='';
 const imageFeaturesLoadStartedAt=performance.now();
 let imageFeaturesLoadElapsedMs=null;
 let imageFeaturesMetadata={catalogGeneratedAt:null,generatedAt:null,declaredCount:0};
-let imageFeaturesReady=fetch('./image-features.json?v=20261116',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(data=>{imageFeaturesMetadata={catalogGeneratedAt:data.catalogGeneratedAt||null,generatedAt:data.generatedAt||null,declaredCount:Object.keys(data.features||{}).length};const entries=Object.entries(data.features||{});for(const [url,encoded] of entries){if(typeof encoded!=='string')continue;const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));productImageFeatures.set(url,Array.from(new Int8Array(bytes.buffer),v=>v/127));}imageFeaturesLoadElapsedMs=performance.now()-imageFeaturesLoadStartedAt;return productImageFeatures.size;}).catch(error=>{imageFeaturesLoadElapsedMs=performance.now()-imageFeaturesLoadStartedAt;imageFeaturesLoadError=error?.message||String(error);console.warn('事前解析データを読み込めませんでした:',error);return 0;});
+let imageFeaturesReady=fetch('./image-features.json?v=20261116',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(data=>{imageFeaturesMetadata={catalogGeneratedAt:data.catalogGeneratedAt||null,generatedAt:data.generatedAt||null,declaredCount:Object.keys(data.features||{}).length};const entries=Object.entries(data.features||{});for(const [url,encoded] of entries){if(typeof encoded!=='string')continue;const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));const values=new Int8Array(bytes.buffer);if(values.length!==512)continue;const norm=Math.hypot(...values);if(!norm)continue;productImageFeatures.set(url,Float32Array.from(values,v=>v/norm));}imageFeaturesLoadElapsedMs=performance.now()-imageFeaturesLoadStartedAt;return productImageFeatures.size;}).catch(error=>{imageFeaturesLoadElapsedMs=performance.now()-imageFeaturesLoadStartedAt;imageFeaturesLoadError=error?.message||String(error);console.warn('事前解析データを読み込めませんでした:',error);return 0;});
 function escapeHtml(value=''){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function getSeriesKey(title=''){
-  // Remove color words before kana normalization. normalizeJapaneseSearch converts
-  // katakana colors such as ホワイト and ベージュ to hiragana, which made the
-  // old katakana-only color list fail to match sibling variants.
-  let s=String(title).normalize('NFKC').toLocaleLowerCase('ja');
-  s=s.replace(/(ライトピンク|ダークグレー|ライトグレー|アイボリー|ベージュ|ブラック|ホワイト|ピンク|ブルー|グレー|グリーン|イエロー|レッド|オレンジ|パープル|ブラウン|ネイビー|クリア|透明|白|黒|赤|青|緑|黄|茶|桃色)/g,'');
-  s=normalizeJapaneseSearch(s);
-  s=s.replace(/(サイズ|size)?(xxs|xxl|xs|xl|ss|s|m|l)(サイズ)?/g,'');
-  s=s.replace(/(ミニ|スモール|レギュラー|ラージ|small|medium|large)/g,'');
-  return s;
+function normalizeFamilyText(value=''){
+  return String(value).normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/[\s　・･‐‑‒–—―_/.,、。()（）［］【】「」『』]/g,'');
+}
+function parseFamilyTitle(title=''){
+  let raw=String(title).normalize('NFKC').trim().toLowerCase();
+  const colors='ライトピンク|ダークピンク|ライトブルー|ダークブルー|ライトグレー|ダークグレー|ライトベージュ|ダークブラウン|ライトブラウン|オフホワイト|アイボリー|ベージュ|ブラック|ホワイト|ピンク|ブルー|グレー|グリーン|イエロー|レッド|オレンジ|パープル|ブラウン|ネイビー|クリア|シルバー|ゴールド|マルチカラー|透明|白|黒|赤|青|緑|黄|茶|桃色';
+  const colorSuffix=new RegExp('(?:[\\s・/（(]+|^)('+colors+'|wh|iv|br|pk|lbl|bl|gy|bk|be|gr|ye|rd|nv|or|pu|sv|gd)[）)]*$','i');
+  const japaneseColorSuffix=new RegExp('('+colors.split('|').filter(x=>x.length>=2).join('|')+')[）)]*$','i');
+  const sizeSuffix=/(?:[\s・/（(]+|^)(xxs|xs|ss|s|m|l|xl|xxl|ミニ|スモール|レギュラー|ラージ|small|medium|large|\d+(?:\.\d+)?\s*(?:cm|mm|ml|l)|シングル|セミダブル|ダブル|クイーン|キング)(?:サイズ)?[）)]*$/i;
+  for(let i=0;i<5;i++){
+    let m=raw.match(colorSuffix)||raw.match(japaneseColorSuffix);
+    if(m&&m.index>0){raw=raw.slice(0,m.index).trim();continue;}
+    m=raw.match(sizeSuffix);
+    if(m&&m.index>0){raw=raw.slice(0,m.index).trim();continue;}
+    break;
+  }
+  return {base:normalizeFamilyText(raw),tokens:raw.split(/[\s　・/]+/).map(normalizeFamilyText).filter(Boolean)};
+}
+function productIdentity(p){return /^\d{13}$/.test(String(p.itemCode||''))?'pos:'+p.itemCode:'url:'+String(p.url||'')+'|'+String(p.title||'');}
+function relatedMatch(a,b){
+  if(productIdentity(a)===productIdentity(b))return 0;
+  const x=parseFamilyTitle(a.title),y=parseFamilyTitle(b.title);
+  if(x.base.length<4||y.base.length<4)return 0;
+  const ac=String(a.itemCode||''),bc=String(b.itemCode||'');
+  if(/^\d{13}$/.test(ac)&&/^\d{13}$/.test(bc)&&ac.slice(2,4)!==bc.slice(2,4))return 0;
+  if(x.base===y.base)return 300;
+  let shared='';
+  for(let i=0;i<Math.min(x.tokens.length,y.tokens.length);i++){if(x.tokens[i]!==y.tokens[i])break;shared+=x.tokens[i];}
+  if(shared.length>=6&&x.tokens.length>=2&&y.tokens.length>=2&&shared.length/Math.min(x.base.length,y.base.length)>=0.55)return 100+shared.length;
+  return 0;
 }
 const relatedProductLookup=new Map();
 let relatedProductCounter=0;
 function renderRelatedVariants(product){
-  const key=getSeriesKey(product.title||'');
-  const productCode=String(getProductCode(product)||'').replace(/\D/g,'');
-  if(key.length<4 && productCode.length<8)return '';
-  // Combine title-family matches and shared 11-digit JAN/POS prefixes.
-  // Do not make the code-prefix search conditional on zero title matches:
-  // some color/size pages have slightly different titles, so either signal
-  // may find additional siblings missed by the other.
-  const relatedByTitle=key.length>=4
-    ?catalogProducts.filter(p=>p.url!==product.url&&p.image&&getSeriesKey(p.title||'')===key)
-    :[];
-  const relatedByCode=[];
-  if(productCode.length>=11){
-    const prefix=productCode.slice(0,11);
-    for(const p of catalogProducts){
-      if(p.url===product.url||!p.image)continue;
-      const code=String(getProductCode(p)||'').replace(/\D/g,'');
-      if(code.length===13&&code.slice(0,11)===prefix)relatedByCode.push(p);
-    }
-  }
-  const seenRelated=new Set();
-  const related=[...relatedByTitle,...relatedByCode].filter(p=>{
-    const identity=p.url||getProductCode(p)||p.title;
+  const seenRelated=new Set([productIdentity(product)]);
+  const ranked=catalogProducts.map(p=>({p,score:relatedMatch(product,p)}))
+    .filter(x=>x.score>0).sort((a,b)=>b.score-a.score||String(a.p.title).localeCompare(String(b.p.title),'ja'));
+  let seriesCount=0;
+  const related=ranked.filter(({p,score})=>{
+    const identity=productIdentity(p);
     if(seenRelated.has(identity))return false;
+    if(score<300&&seriesCount>=6)return false;
     seenRelated.add(identity);
+    if(score<300)seriesCount++;
     return true;
-  }).slice(0,8);
+  });
   if(!related.length)return '';
-  const cards=related.map(p=>{
+  const cards=related.map(({p,score})=>{
     const price=p.price?Number(p.price).toLocaleString('ja-JP')+'円':'価格未取得';
     const relatedKey='related-'+(++relatedProductCounter);
     relatedProductLookup.set(relatedKey,p);
     return '<div style="min-width:112px;max-width:132px;flex:1;border:1px solid #e5e1dd;border-radius:8px;padding:8px;background:#fff">'+
       (p.image?'<img src="'+escapeHtml(p.image)+'" alt="" loading="lazy" style="width:100%;height:92px;object-fit:contain">':'')+
-      '<div style="font-size:12px;line-height:1.4;font-weight:600;margin:5px 0">'+escapeHtml(p.title||'商品名未取得')+'</div>'+
-      '<div style="font-size:12px">価格：'+escapeHtml(price)+'</div>'+
+      '<div style="font-size:11px;color:#777">'+(score>=300?'色・サイズ違い候補':'同シリーズ候補')+'</div><div style="font-size:12px;line-height:1.4;font-weight:600;margin:5px 0">'+escapeHtml(p.title||'商品名未取得')+'</div>'+
+      '<div style="font-size:12px">価格：'+escapeHtml(price)+'</div><div style="font-size:11px;overflow-wrap:anywhere">品番：'+escapeHtml(getProductCode(p)||'未確認')+'</div>'+
       '<button type="button" class="relatedBarcodeButton" data-related-key="'+relatedKey+'" aria-label="この商品のバーコードを表示" title="この商品のバーコードを表示" style="width:100%;margin-top:7px;padding:5px;line-height:1;display:flex;justify-content:center;align-items:center"><svg aria-hidden="true" viewBox="0 0 64 24" width="64" height="24" style="display:block"><path fill="currentColor" d="M2 2h2v20H2z M6 2h1v20H6z M10 2h3v20h-3z M16 2h1v20h-1z M20 2h2v20h-2z M25 2h4v20h-4z M32 2h1v20h-1z M36 2h2v20h-2z M41 2h1v20h-1z M45 2h4v20h-4z M52 2h1v20h-1z M56 2h3v20h-3z M62 2h1v20h-1z"/></svg></button></div>';
   }).join('');
   return '<section style="margin-top:14px;padding:12px;background:#f7f4f1;border-radius:10px"><strong>同シリーズ・色違い・サイズ違い</strong><p style="font-size:12px;margin:5px 0 8px">候補を選ぶと、その商品の品番とバーコードを表示します。</p><div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px">'+cards+'</div></section>';
@@ -451,7 +460,7 @@ catalogResults.addEventListener('click',event=>{
   if(product)selectProduct(product,button.closest('.card'));
 });
 function normalizeJapaneseSearch(value=''){
-  let text=String(value).normalize('NFKC').toLocaleLowerCase('ja').replace(/[\\s　・･‐‑‒–—―ー_/.,、。()（）［］【】「」『』]/g,'');
+  let text=String(value).normalize('NFKC').toLocaleLowerCase('ja').replace(/[\s　・･‐‑‒–—―ー_/.,、。()（）［］【】「」『』]/g,'');
   // Normalize katakana to hiragana so either script can find the same product name.
   return text.replace(/[ァ-ヶ]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0x60));
 }
@@ -541,6 +550,7 @@ function selectProduct(p,card){
   }
   const codeStatus=getCodeStatus(p);
   jan.disabled=codeStatus!=='normal';
+  jan.readOnly=true;
   codeWarning.hidden=codeStatus==='normal'&&!p?.urlCodeMismatch&&p?.imageStatus!=='blocked_variant_image_mismatch';
   codeWarning.textContent=codeWarningText(p);
   const blocked=codeStatus==='blocked';
@@ -565,9 +575,9 @@ function selectProduct(p,card){
   }
   if(card){
     const btn=card.querySelector('.chooseProduct');
-    if(btn)btn.textContent='バーコード表示済み';
+    if(btn&&card.querySelector('h3')?.textContent===p.title)btn.textContent=blocked?'品番要確認':'バーコード表示済み';
   }
-  photoStatus.textContent='商品をバーコード表示済み。商品名・価格・品番・バーコードを確認してください。';
+  photoStatus.textContent=blocked?'品番を確認できないため、バーコードを表示していません。':'選択した商品名・品番・バーコードを確認してください。';
   barcodeCard.scrollIntoView({behavior:'smooth',block:'start'});
 }
 let catalogDataGeneratedAt=null;
@@ -593,7 +603,7 @@ fetch('./catalog.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('ca
   catalogProducts=Array.isArray(data.products)?data.products:[];
   catalogDataGeneratedAt=data.generatedAt||null;
   const withImage=catalogProducts.filter(p=>p.image).length;
-  const withCode=catalogProducts.filter(p=>/^\\d{13}$/.test(getProductCode(p))).length;
+  const withCode=catalogProducts.filter(p=>/^\d{13}$/.test(getProductCode(p))).length;
   catalogStatus.textContent='カタログ取得日時：'+(data.generatedAt||'不明')+' / 取得URL '+(data.attempted??'?')+'件、商品データ '+catalogProducts.length+'件（画像 '+withImage+'件・13桁品番 '+withCode+'件）';
   renderCatalog();
 }).catch(err=>{catalogStatus.textContent='カタログを読み込めませんでした（'+(err?.message||'通信エラー')+'）。通信を確認してページを開き直してください。';}).finally(()=>clearTimeout(catalogLoadTimer));
@@ -837,7 +847,7 @@ async function createCropDataUrls(file){
     }
     const width=bitmap.width||bitmap.naturalWidth;
     const height=bitmap.height||bitmap.naturalHeight;
-    const side=Math.max(1,Math.round(Math.min(width,height)*0.62));
+    const side=Math.max(1,Math.round(Math.min(width,height)*0.80));
     const maxX=Math.max(0,width-side), maxY=Math.max(0,height-side);
     const positions=[
       [Math.round(maxX/2),Math.round(maxY/2)],
@@ -846,10 +856,10 @@ async function createCropDataUrls(file){
     const results=[];
     for(const [sx,sy] of positions){
       const canvas=document.createElement('canvas');
-      canvas.width=canvas.height=side;
+      canvas.width=canvas.height=Math.min(side,448);
       const context=canvas.getContext('2d');
       if(!context)continue;
-      context.drawImage(bitmap,sx,sy,side,side,0,0,side,side);
+      context.drawImage(bitmap,sx,sy,side,side,0,0,canvas.width,canvas.height);
       results.push(canvas.toDataURL('image/jpeg',0.88));
     }
     return results;
@@ -859,7 +869,8 @@ async function createCropDataUrls(file){
 }
 function cosine(a,b){
   let score=0;
-  const n=Math.min(a.length,b.length);
+  if(a.length!==b.length||!a.length)throw new Error('画像特徴量の次元不一致');
+  const n=a.length;
   for(let i=0;i<n;i++)score+=a[i]*b[i];
   return score;
 }
@@ -1124,7 +1135,7 @@ search.addEventListener('click',async()=>{
   }
   photoStatus.textContent='検索候補 '+candidates.length+'件を確認しました。画像解析を準備中…';
   /* candidates already prepared above */
-  if(!candidates.length){photoStatus.textContent='選択したカテゴリーに、比較できる商品画像がありません。カテゴリーを増やして再検索してください。';return;}
+  if(!candidates.length){photoStatus.textContent='選択したカテゴリーに、比較できる商品画像がありません。カテゴリーを増やして再検索してください。';imageSearchBusy=false;search.disabled=false;return;}
   const searchStartedAt=performance.now();
   let modelLoadMs=0,queryEmbedMs=0,cropEmbedMs=0,featureWaitMs=0,compareMs=0;
   const photoUrl=URL.createObjectURL(photoFile);
@@ -1232,7 +1243,7 @@ search.addEventListener('click',async()=>{
             // Keep full-scene context while rewarding products supported by multiple crops.
             // A single accidental crop match is deliberately not enough to dominate the rank.
             const blendedScore=cropScores.length
-              ? originalScore*0.30+bestCropScore*0.50+secondCropScore*0.20
+              ? originalScore*0.55+bestCropScore*0.30+secondCropScore*0.15
               : originalScore;
             scored.push({product:p,score:blendedScore});
           }
@@ -1243,7 +1254,7 @@ search.addEventListener('click',async()=>{
           completedCount++;
           if(!stopImageSearch){
             photoStatus.textContent=`公式画像を比較中… ${completedCount}/${maxToCheck}件（対象 ${candidates.length}件・事前解析済み対象 ${precomputedCandidateCount}件・再利用 ${cachedCount}件・失敗 ${failedImageCount}件）`;
-            if(completedCount%25===0&&scored.length)renderProgressCandidates(scored);
+            if(completedCount%250===0&&scored.length)renderProgressCandidates(scored);
           }
         }
       }
@@ -1259,11 +1270,11 @@ search.addEventListener('click',async()=>{
     let usedFallback=false;
     if(!top.length){
       // If the official image host blocks browser-side comparison, still show usable product cards instead of a blank result.
-      top=candidates.slice(0,5).map(product=>({product,score:null}));
+      top=[];
       usedFallback=true;
     }
     catalogStatus.textContent=usedFallback
-      ? '画像の自動比較ができなかったため、掲載商品の参考候補を表示しています。類似度順ではありません。'
+      ? '画像の自動比較ができませんでした。撮り直すか、商品名・品番で検索してください。'
       : '写真検索の候補（類似度順）。必ず商品を確認してください。';
     const searchDiagnostics=document.createElement('p');
     searchDiagnostics.className='note';
@@ -1298,7 +1309,7 @@ search.addEventListener('click',async()=>{
       catalogResults.appendChild(card);
     }
     const elapsedSeconds=((performance.now()-searchStartedAt)/1000).toFixed(1);
-    photoStatus.textContent=`検索完了。比較できた画像は${scored.length}件、所要時間は${elapsedSeconds}秒です。上位候補から商品を確認してください。`;
+    photoStatus.textContent=`${scored.length?'検索完了':'画像比較に失敗しました'}。比較できた画像は${scored.length}件、所要時間は${elapsedSeconds}秒です。上位候補から商品を確認してください。`;
     catalogResults.style.display='block';
     // Automatically bring completed results into view for staff.
     catalogResults.scrollIntoView({behavior:'smooth',block:'start'});
@@ -1307,8 +1318,8 @@ search.addEventListener('click',async()=>{
     // Always show usable catalog candidates when AI comparison fails, so the user is not left with an empty result area.
     catalogResults.style.display='block';
     catalogResults.innerHTML='';
-    const fallback=candidates.slice(0,10);
-    catalogStatus.textContent='写真の自動比較に失敗したため、参考商品を表示しています。以下は類似度順ではありません。';
+    const fallback=[];
+    catalogStatus.textContent='写真の自動比較に失敗しました。撮り直すか、商品名・品番で検索してください。';
     for(const p of fallback){
       const card=document.createElement('article');
       card.className='card';
@@ -1325,7 +1336,7 @@ search.addEventListener('click',async()=>{
       card.querySelector('.chooseProduct').addEventListener('click',()=>selectProduct(p,card));
       catalogResults.appendChild(card);
     }
-    photoStatus.textContent='写真の自動比較でエラーが発生しました。参考候補を表示しています。エラー：'+(error?.message||'画像モデルまたは公式画像にアクセスできませんでした。');
+    photoStatus.textContent='写真の自動比較でエラーが発生しました。商品名・品番で検索してください。エラー：'+(error?.message||'画像モデルまたは公式画像にアクセスできませんでした。');
     catalogResults.style.display='block';
     // Bring fallback candidates into view automatically.
     catalogResults.scrollIntoView({behavior:'smooth',block:'start'});
