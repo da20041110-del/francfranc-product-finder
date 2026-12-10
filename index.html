@@ -22,6 +22,11 @@ h2{font-size:18px}
 .camera-guide.open{display:flex}
 .camera-stage{position:relative;width:min(100%,520px);height:min(72vh,740px);display:flex;align-items:center;justify-content:center;overflow:hidden;background:#222;border-radius:12px}
 .camera-stage video{width:100%;height:100%;object-fit:contain}
+.camera-guide.product-capture{padding:8px;padding-top:max(8px,env(safe-area-inset-top,0px));padding-bottom:max(8px,env(safe-area-inset-bottom,0px));gap:8px}
+.camera-guide.product-capture .camera-stage.product-mode{width:min(100%,640px);height:auto;flex:1 1 0;min-height:0;max-height:82vh}
+.camera-stage.product-mode video{object-fit:cover}
+.camera-guide.product-capture>.camera-help,.camera-guide.product-capture>.camera-actions,.camera-guide.product-capture>.camera-mode-switch{flex-shrink:0}
+.camera-stage.product-mode .camera-frame{width:94%;max-width:none}
 .camera-stage.barcode-mode{height:min(48vh,480px)}
 .camera-stage.barcode-mode video{object-fit:cover}
 .camera-frame{position:absolute;width:min(88%,46vh,420px);aspect-ratio:1;border:2px dashed #fff;border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.28);pointer-events:none}
@@ -344,13 +349,14 @@ function codeWarningText(p){
   const status=getCodeStatus(p);
   if(status==='blocked')return '⚠ 公式ページの「品番」欄から使用可能な13桁を確認できません。バーコードは発行できません。';
   if(p?.imageStatus==='blocked_variant_image_mismatch')return '確認情報：画像と品番の対応を確認できないため、画像を表示していません。公式商品ページで現物と品番を確認してください。';
+  if(p?.variantPageMayDefaultOtherColor)return '確認情報：公式ページを開くと別のカラーが初期選択される場合があります。ピンクを選び、品番を確認してください。';
   if(p?.urlCodeMismatch)return '確認情報：URLの番号と異なりますが、公式商品ページに表示された「品番」の13桁を採用しています。';
   if(status==='review')return '⚠ 品番の取得元を要確認。公式ページの品番と商品が一致するか確認してください。';
   return '';
 }
 function codeStatusHtml(p){
   const status=getCodeStatus(p);
-  if(status==='normal'&&!p?.urlCodeMismatch&&p?.imageStatus!=='blocked_variant_image_mismatch')return '';
+  if(status==='normal'&&!p?.urlCodeMismatch&&!p?.variantPageMayDefaultOtherColor&&p?.imageStatus!=='blocked_variant_image_mismatch')return '';
   const message=codeWarningText(p);
   const blocked=status==='blocked';
   return '<p role="alert" style="padding:9px 11px;border-radius:8px;background:'+(blocked?'#fde8e7':'#fff1d6')+';color:'+(blocked?'#9b2420':'#805500')+';font-size:13px;font-weight:600">'+escapeHtml(message)+'</p>';
@@ -554,7 +560,7 @@ function selectProduct(p,card){
   const codeStatus=getCodeStatus(p);
   jan.disabled=codeStatus!=='normal';
   jan.readOnly=true;
-  codeWarning.hidden=codeStatus==='normal'&&!p?.urlCodeMismatch&&p?.imageStatus!=='blocked_variant_image_mismatch';
+  codeWarning.hidden=codeStatus==='normal'&&!p?.urlCodeMismatch&&!p?.variantPageMayDefaultOtherColor&&p?.imageStatus!=='blocked_variant_image_mismatch';
   codeWarning.textContent=codeWarningText(p);
   const blocked=codeStatus==='blocked';
   codeWarning.style.cssText='padding:10px 12px;border-radius:8px;font-size:14px;font-weight:600;background:'+(blocked?'#fde8e7':'#fff1d6')+';color:'+(blocked?'#9b2420':'#805500');
@@ -604,9 +610,16 @@ catalogQuery.addEventListener('input',()=>{
     }
   },100);
 });
+// Independently verified missing variants survive daily catalog refreshes.
+// Do not overwrite a fresh entry with an already registered POS.
+const verifiedCatalogSupplements=[{title:'ラウンドミニテーブルクロック ピンク',price:'1000',currency:'JPY',image:'https://francfranc.com/cdn/shop/files/1111050047828_d1_x600.jpg?v=1705048264',imageSource:'visible_code_filename',imageStatus:'matched_visible_code',url:'https://francfranc.com/products/1111050047828',urlItemCode:'1111050047828',itemCode:'1111050047828',detectedItemCode:'1111050047828',itemCodeSource:'visible_label',visibleCodeCandidates:['1111050047828'],codeStatus:'normal',verifiedCode:true,variantLabel:'ピンク',variantPageMayDefaultOtherColor:true,source:'Francfranc公式商品ページ（品番・カラー・画像個別確認）',checkedAt:'2026-12-10'}];
+function mergeVerifiedCatalogSupplements(products){
+  const codes=new Set(products.map(p=>getProductCode(p)).filter(Boolean));
+  return products.concat(verifiedCatalogSupplements.filter(p=>!codes.has(getProductCode(p))&&getCodeStatus(p)==='normal'));
+}
 let catalogLoadTimer=setTimeout(()=>{if(!catalogProducts.length)catalogStatus.textContent='カタログの読み込みに時間がかかっています。通信を確認して、ページを開き直してください。';},12000);
 fetch('./catalog.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('catalog.json HTTP '+r.status);return r.json();}).then(data=>{
-  catalogProducts=Array.isArray(data.products)?data.products:[];
+  catalogProducts=Array.isArray(data.products)?mergeVerifiedCatalogSupplements(data.products):[];
   catalogDataGeneratedAt=data.generatedAt||null;
   const withImage=catalogProducts.filter(p=>p.image).length;
   const withCode=catalogProducts.filter(p=>/^\d{13}$/.test(getProductCode(p))).length;
@@ -638,10 +651,11 @@ function setCameraMode(mode){
   const barcode=mode==='barcode';
   cameraStage.classList.toggle('barcode-mode',barcode);
   cameraStage.classList.toggle('product-mode',!barcode);
+  cameraGuide.classList.toggle('product-capture',!barcode);
   document.getElementById('productCameraMode').classList.toggle('active',!barcode);
   document.getElementById('barcodeCameraMode').classList.toggle('active',barcode);
   cameraHelp.textContent=barcode?'バーコード全体を横向きに白い枠内へ。近づきすぎず、文字と線がはっきり見える距離にしてください。':'商品全体を白い枠内に収めてください。';
-  syncCameraFrame();
+  requestAnimationFrame(syncCameraFrame);
 }
 document.getElementById('productCameraMode').addEventListener('click',()=>setCameraMode('product'));
 document.getElementById('barcodeCameraMode').addEventListener('click',()=>setCameraMode('barcode'));
@@ -673,6 +687,7 @@ cameraPick.addEventListener('click',async()=>{
     setCameraMode('product');
     cameraGuide.classList.add('open');document.getElementById('clearApp').style.display='none';
     await cameraVideo.play();
+    syncCameraFrame();
   }catch(error){
     await stopCamera();
     photoStatus.textContent='カメラを起動できませんでした。カメラの使用を許可するか、写真ライブラリから選んでください。';
@@ -691,9 +706,8 @@ function syncCameraFrame(){
     return;
   }
   const sw=stage.clientWidth,sh=stage.clientHeight;
-  const scale=Math.min(sw/vw,sh/vh);
-  const renderedW=vw*scale,renderedH=vh*scale;
-  const side=Math.max(120,Math.min(renderedW*0.94,renderedH*0.86));
+  if(!sw||!sh)return;
+  const side=Math.min(sw*0.94,sh*0.94);
   frame.style.width=side+'px';
 }
 cameraVideo.addEventListener('loadedmetadata',syncCameraFrame);
@@ -705,9 +719,7 @@ document.getElementById('takePhoto').addEventListener('click',async()=>{
   const frame=document.querySelector('.camera-frame');
   const stageRect=stage.getBoundingClientRect();
   const frameRect=frame.getBoundingClientRect();
-  const scale=cameraMode==='barcode'
-    ?Math.max(stageRect.width/vw,stageRect.height/vh)
-    :Math.min(stageRect.width/vw,stageRect.height/vh);
+  const scale=Math.max(stageRect.width/vw,stageRect.height/vh);
   const renderedW=vw*scale,renderedH=vh*scale;
   const offsetX=(stageRect.width-renderedW)/2;
   const offsetY=(stageRect.height-renderedH)/2;
