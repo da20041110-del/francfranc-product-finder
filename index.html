@@ -397,7 +397,9 @@ function escapeHtml(value=''){return String(value).replace(/[&<>"']/g,c=>({'&':'
 function normalizeFamilyText(value=''){
   return String(value).normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/[\s　・･‐‑‒–—―_/.,、。()（）［］【】「」『』]/g,'');
 }
+const familyTitleCache=new Map();
 function parseFamilyTitle(title=''){
+  if(familyTitleCache.has(title))return familyTitleCache.get(title);
   let raw=String(title).normalize('NFKC').trim().toLowerCase();
   const colors='ライトピンク|ダークピンク|ライトブルー|ダークブルー|ライトグレー|ダークグレー|ライトベージュ|ダークブラウン|ライトブラウン|オフホワイト|アイボリー|ベージュ|ブラック|ホワイト|ピンク|ブルー|グレー|グリーン|イエロー|レッド|オレンジ|パープル|ブラウン|ネイビー|クリア|シルバー|ゴールド|マルチカラー|透明|白|黒|赤|青|緑|黄|茶|桃色';
   const colorSuffix=new RegExp('(?:[\\s・/（(]+|^)('+colors+'|wh|iv|br|pk|lbl|bl|gy|bk|be|gr|ye|rd|nv|or|pu|sv|gd)[）)]*$','i');
@@ -410,7 +412,9 @@ function parseFamilyTitle(title=''){
     if(m&&m.index>0){raw=raw.slice(0,m.index).trim();continue;}
     break;
   }
-  return {base:normalizeFamilyText(raw),tokens:raw.split(/[\s　・/]+/).map(normalizeFamilyText).filter(Boolean)};
+  const parsed={base:normalizeFamilyText(raw),tokens:raw.split(/[\s　・/]+/).map(normalizeFamilyText).filter(Boolean)};
+  familyTitleCache.set(title,parsed);
+  return parsed;
 }
 function productIdentity(p){return /^\d{13}$/.test(String(p.itemCode||''))?'pos:'+p.itemCode:'url:'+String(p.url||'')+'|'+String(p.title||'');}
 function relatedMatch(a,b){
