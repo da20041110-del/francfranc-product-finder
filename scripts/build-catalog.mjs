@@ -8,7 +8,7 @@
  * Uses only Node.js built-ins. Start with a small test. Run at low request
  * volume and only where company permission and site access rules allow it.
  */
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 
 const ORIGIN = "https://francfranc.com";
@@ -292,6 +292,49 @@ function parseProducts(url, html) {
   }).filter(p => p.title || p.itemCode || p.image);
 }
 
+// Variant metadata is a locator, never a source of official POS.
+function variantLocators(html, pageUrl, parsed) {
+  const out = new Map(), base = new URL(pageUrl);
+  if (base.origin !== ORIGIN || !base.pathname.startsWith("/products/")) return [];
+  const sourceTitle = parsed[0]?.title || "";
+  function add(code,id="",label="") {
+    code=String(code||"");
+    if (!hasValidEan13CheckDigit(code)) return;
+    const url=ORIGIN+base.pathname;
+    const target=/^\d{5,20}$/.test(String(id))?url+"?variant="+id:ORIGIN+"/products/"+code;
+    out.set(code+"|"+target,{code,url:target,sourceUrl:url,sourceTitle,label:String(label||"").slice(0,100)});
+  }
+  if(parsed.some(p=>p.urlCodeMismatch))add(base.pathname.split("/").pop());
+  for(const m of html.matchAll(/"variants"\s*:\s*\[/g)){
+    const start=m.index+m[0].length-1;
+    let depth=0,quoted=false,escaped=false,end=-1;
+    for(let i=start;i<Math.min(html.length,start+2000000);i++){
+      const ch=html[i];
+      if(quoted){if(escaped)escaped=false;else if(ch==="\\")escaped=true;else if(ch==='"')quoted=false;continue;}
+      if(ch==='"')quoted=true;else if(ch==="[")depth++;else if(ch==="]"&&--depth===0){end=i+1;break;}
+    }
+    if(end<0)continue;
+    try{const list=JSON.parse(html.slice(start,end));for(const v of list)if(v&&typeof v==="object")add(v.sku,v.id,v.public_title||v.title||"");}catch{}
+  }
+  return [...out.values()];
+}
+function familyBase(title=""){
+  return String(title).normalize("NFKC").toLowerCase()
+    .replace(/(?:[\s・/（(]+(?:ライトピンク|ダークピンク|ライトブルー|ダークブルー|ライトグレー|ダークグレー|ライトベージュ|ダークブラウン|ライトブラウン|オフホワイト|アイボリー|ベージュ|ブラック|ホワイト|ピンク|ブルー|グレー|グリーン|イエロー|レッド|オレンジ|パープル|ブラウン|ネイビー|クリア|シルバー|ゴールド|マルチカラー|wh|iv|br|pk|lbl|bl|gy|bk|be|gr|ye|rd|nv|or|pu|sv|gd|xs|s|m|l|xl|ミニ|ラージ|スモール|シングル|ダブル|セミダブル)[）)]*)+$/i,"")
+    .replace(/[\s　・･‐-‒–—―_/.,、。()（）［］【】]/g,"");
+}
+function acceptVerifiedVariant(candidate,html){
+  const codes=extractVisibleItemCodes(html);
+  if(codes.length!==1||codes[0]!==candidate.code||!hasValidEan13CheckDigit(codes[0]))return null;
+  const row=parseProducts(candidate.url,html).find(p=>p.itemCode===candidate.code&&p.itemCodeSource==="visible_label"&&Number(p.price)>0&&p.title);
+  if(!row)return null;
+  const a=familyBase(row.title),b=familyBase(candidate.sourceTitle);
+  if(a.length<4||a!==b)return null;
+  const image=extractVariantImageByVisibleCode(html,candidate.code);
+  if(!image.image||!image.image.startsWith(ORIGIN+"/cdn/shop/"))return null;
+  return {...row,image:image.image,imageSource:"visible_code_filename",imageStatus:"matched_visible_code",variantImageCandidatesCount:image.candidateCount,verifiedCode:true,sourceProductTitle:candidate.sourceTitle,sourceProductUrl:candidate.sourceUrl,variantLabel:candidate.label,source:"Francfranc公式商品ページ（色・サイズ違い再照合）",variantAuditVerified:true};
+}
+
 if (selfTest) {
   const fixture = `
     <html><head>
@@ -313,6 +356,16 @@ if (selfTest) {
   assert.equal(noMatch[0].itemCode, "1111010041132");
   assert.equal(noMatch[0].image, "");
   assert.equal(noMatch[0].imageStatus, "blocked_variant_image_mismatch");
+  const page="https://francfranc.com/products/1111050047828";
+  const locators=variantLocators('<script>{"variants":[{"id":123456789,"sku":"1111050047828","featured_image":{"sizes":[1,2]}}]}</script>',page,[{title:"ラウンドミニテーブルクロック グリーン",urlCodeMismatch:true}]);
+  const candidate=locators.find(x=>x.url===page+"?variant=123456789");
+  assert.ok(candidate);
+  const fixture2='<script type="application/ld+json">{"@type":"Product","name":"ラウンドミニテーブルクロック ピンク","offers":{"price":1000}}</script><div>品番 | 1111050047828</div><img src="https://francfranc.com/cdn/shop/files/1111050047828_d1.jpg">';
+  assert.equal(acceptVerifiedVariant(candidate,fixture2)?.itemCode,"1111050047828");
+  assert.equal(acceptVerifiedVariant(candidate,fixture2.replace("品番 | 1111050047828","品番 | 1111050047835")),null);
+  assert.equal(acceptVerifiedVariant(candidate,fixture2.replace("1111050047828_d1.jpg","1111050047835_d1.jpg")),null);
+  assert.equal(acceptVerifiedVariant(candidate,fixture2.replace("ラウンドミニテーブルクロック ピンク","別商品 テーブル")),null);
+  assert.equal(acceptVerifiedVariant(candidate,fixture2+"<div>品番 | 1111050047835</div>"),null);
   console.log("Catalog parser self-tests passed: visible-code image mapping and fail-closed mismatch handling.");
   process.exit(0);
 }
@@ -324,6 +377,7 @@ if (!urls.length) {
 } else {
   const selected = urls.slice(0, limit);
   const products = [];
+  const variantHints = new Map();
   const failed = [];
   const noProductData = [];
   const concurrency = 3;
@@ -335,6 +389,7 @@ if (!urls.length) {
       try {
         const html = await getText(url);
         const parsed = parseProducts(url, html);
+        if(all)for(const hint of variantLocators(html,url,parsed))variantHints.set(hint.code+"|"+hint.url,hint);
         for (const product of parsed.filter((item) => item.urlCodeMismatch)) {
           console.warn("JAN_MISMATCH_DIAGNOSTIC " + JSON.stringify(diagnoseCodeMismatch(url, html, product)));
         }
@@ -354,6 +409,58 @@ if (!urls.length) {
     }
   }
   await Promise.all(Array.from({ length: Math.min(concurrency, selected.length) }, () => worker()));
+  const variantAudit={candidateCodes:0,checked:0,added:0,unconfirmed:0,fetchFailed:0,deferred:0,rows:[]};
+  if(all){
+    let previous={products:[]},durable={products:[]};
+    try{previous=JSON.parse(await readFile("catalog.json","utf8"));}catch{}
+    try{durable=JSON.parse(await readFile("data/verified-variant-additions/catalog-additions.json","utf8"));}catch{}
+    const known=new Set([...products,...(durable.products||[])].map(p=>p.itemCode).filter(Boolean));
+    const active=new Set(selected.map(u=>new URL(u).pathname));
+    const priority=new Set();
+    for(const p of previous.products||[]){
+      if(!p.urlCodeMismatch||!hasValidEan13CheckDigit(p.urlItemCode))continue;
+      try{const u=new URL(p.url);if(u.origin!==ORIGIN||!active.has(u.pathname))continue;
+        const hint={code:p.urlItemCode,url:ORIGIN+"/products/"+p.urlItemCode,sourceUrl:ORIGIN+u.pathname,sourceTitle:p.title,label:""};
+        priority.add(hint.code);if(!variantHints.has(hint.code+"|"+hint.url))variantHints.set(hint.code+"|"+hint.url,hint);
+      }catch{}
+    }
+    // Re-check previously verified variants too, provided their source is still listed.
+    for(const p of previous.products||[]){
+      if(!p.variantAuditVerified||!hasValidEan13CheckDigit(p.itemCode))continue;
+      try{const u=new URL(p.sourceProductUrl),v=new URL(p.url);if(u.origin!==ORIGIN||v.origin!==ORIGIN||!active.has(u.pathname))continue;
+        const hint={code:p.itemCode,url:v.href,sourceUrl:u.href,sourceTitle:p.sourceProductTitle,label:p.variantLabel||""};
+        priority.add(hint.code);if(!variantHints.has(hint.code+"|"+hint.url))variantHints.set(hint.code+"|"+hint.url,hint);
+      }catch{}
+    }
+    const groups=new Map();
+    for(const hint of variantHints.values())if(!known.has(hint.code)){if(!groups.has(hint.code))groups.set(hint.code,[]);groups.get(hint.code).push(hint);}
+    const ordered=[...groups.entries()].sort((a,b)=>Number(priority.has(b[0]))-Number(priority.has(a[0]))||a[0].localeCompare(b[0]));
+    variantAudit.candidateCodes=ordered.length;
+    const queue=ordered.slice(0,700);
+    variantAudit.deferred=ordered.length-queue.length;
+    for(const [code,hints] of queue){
+      const first=hints.sort((a,b)=>Number(b.url.includes("?variant="))-Number(a.url.includes("?variant=")))[0];
+      const fallback={...first,url:ORIGIN+"/products/"+code};
+      const attempts=[first,...(first.url===fallback.url?[]:[fallback])];
+      let result=null,errors=0;
+      for(const candidate of attempts){
+        try{result=acceptVerifiedVariant(candidate,await getText(candidate.url));}
+        catch(error){errors++;console.warn("Variant probe:",candidate.url,String(error.message||error));}
+        await sleep(1200);if(result)break;
+      }
+      variantAudit.checked++;
+      if(result&&!known.has(code)){
+        products.push(result);known.add(code);variantAudit.added++;
+        variantAudit.rows.push({code,status:"verified_added",url:result.url});
+      }else{
+        const status=errors===attempts.length?"fetch_failed":"unconfirmed";
+        if(status==="fetch_failed")variantAudit.fetchFailed++;else variantAudit.unconfirmed++;
+        variantAudit.rows.push({code,status,url:first.url});
+      }
+      if(variantAudit.checked%50===0)console.log("Variant audit",variantAudit.checked,"/",queue.length,"added",variantAudit.added);
+    }
+    console.log("VARIANT_AUDIT "+JSON.stringify({...variantAudit,rows:undefined}));
+  }
   const output = {
     generatedAt: new Date().toISOString(),
     source: ORIGIN,
@@ -377,6 +484,7 @@ if (!urls.length) {
     failed,
     noProductDataUrls: noProductData,
     note: "The single 13-digit 品番 visibly displayed on the official product page is the only accepted barcode source. URL-slug differences are diagnostic only and do not block barcode generation. Missing, ambiguous, non-13-digit, non-visible-label, or invalid EAN-13 codes remain blocked.",
+    variantAudit,
     products,
   };
   await writeFile("catalog.json", JSON.stringify(output, null, 2) + "\n", "utf8");
