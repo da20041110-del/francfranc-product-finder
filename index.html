@@ -356,6 +356,13 @@ function codeStatusHtml(p){
   const blocked=status==='blocked';
   return '<p role="alert" style="padding:9px 11px;border-radius:8px;background:'+(blocked?'#fde8e7':'#fff1d6')+';color:'+(blocked?'#9b2420':'#805500')+';font-size:13px;font-weight:600">'+escapeHtml(message)+'</p>';
 }
+function clearSelectedBarcode(){
+  const card=document.getElementById('barcodeCard');
+  card.style.display='none';
+  document.getElementById('jan').value='';
+  document.getElementById('barcode').innerHTML='';
+  document.getElementById('barcode').setAttribute('aria-label','バーコードは未生成です');
+}
 function renderProgressCandidates(scored){
   const top=[...scored].sort((a,b)=>b.score-a.score).slice(0,3);
   catalogResults.style.display='block';
@@ -363,7 +370,7 @@ function renderProgressCandidates(scored){
   if(!top.length)return;
   const note=document.createElement('p');
   note.className='note';
-  note.textContent='途中経過：現時点で似ている候補です。比較が進むと順位が変わることがあります。良さそうな商品は検索完了前でも選べます。';
+  note.textContent='途中経過：現時点で似ている候補です。比較が進むと順位が変わることがあります。検索完了後に商品を選んでください。';
   catalogResults.appendChild(note);
   for(const item of top){
     const p=item.product;
@@ -373,16 +380,7 @@ function renderProgressCandidates(scored){
     img.addEventListener('error',()=>img.style.display='none');
     const title=document.createElement('strong');title.textContent=p.title||'商品名未取得';
     const detail=document.createElement('p');detail.textContent='品番：'+(p.itemCode||'未取得')+' / 類似度（参考）：'+(item.score*100).toFixed(1);
-    const choose=document.createElement('button');choose.type='button';choose.className='chooseProduct';choose.textContent='バーコードを表示';
-    choose.addEventListener('click',()=>{
-      if(photo.dataset.url)URL.revokeObjectURL(photo.dataset.url);
-      selectedPhotoFile=null;
-      file.value='';libraryFile.value='';
-      stopImageSearch=true;
-      selectProduct(p,card);
-      photoStatus.hidden=false;
-      photoStatus.textContent='商品をバーコード表示済み。';
-    });
+    const choose=document.createElement('button');choose.type='button';choose.disabled=true;choose.textContent='比較中';
     card.append(rank,img,title,detail,choose);catalogResults.appendChild(card);
   }
 }
@@ -480,7 +478,8 @@ let lastCatalogQuery='';
 function renderCatalog(){
   const raw=(catalogQuery.value||'').trim();
   const q=normalizeJapaneseSearch(raw);
-  if(q!==lastCatalogQuery){catalogVisibleCount=30;lastCatalogQuery=q;}
+  if(q!==lastCatalogQuery){catalogVisibleCount=30;lastCatalogQuery=q;clearSelectedBarcode();}
+  relatedProductLookup.clear();
   catalogResults.innerHTML='';
   if(!q){
     catalogResults.style.display='none';
@@ -729,6 +728,10 @@ document.getElementById('takePhoto').addEventListener('click',async()=>{
 if(libraryPick)libraryPick.addEventListener('click',()=>libraryFile.click());
 function handlePhotoFile(f,message,mode='product'){
   if(!f)return;
+  if(imageSearchBusy){photoStatus.textContent='比較中です。完了後に写真を選び直してください。';return;}
+  clearSelectedBarcode();
+  catalogResults.innerHTML='';
+  relatedProductLookup.clear();
   photoStatus.hidden=false;
   selectedPhotoFile=f;
   selectedPhotoMode=mode;
@@ -1105,6 +1108,9 @@ search.addEventListener('click',async()=>{
   if(imageSearchBusy){photoStatus.textContent='すでに検索処理中です。少し待ってください。';return;}
   const photoFile=selectedPhotoFile;
   if(!photoFile){photoStatus.textContent='先に商品写真を選んでください。';return;}
+  clearSelectedBarcode();
+  catalogResults.innerHTML='';
+  relatedProductLookup.clear();
   const previewReady=await ensureSelectedPhotoPreview(photoFile);
   keepSelectedPhotoVisible();
   if(!previewReady){
