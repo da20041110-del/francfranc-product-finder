@@ -335,7 +335,20 @@ function acceptVerifiedVariant(candidate,html){
   return {...row,image:image.image,imageSource:"visible_code_filename",imageStatus:"matched_visible_code",variantImageCandidatesCount:image.candidateCount,verifiedCode:true,sourceProductTitle:candidate.sourceTitle,sourceProductUrl:candidate.sourceUrl,variantLabel:candidate.label,source:"Francfranc公式商品ページ（色・サイズ違い再照合）",variantAuditVerified:true};
 }
 
+// Preserve revalidation priority; rotate other candidates by oldest attempt.
+function orderVariantGroups(groups,verified,history,priority){
+  return [...groups.entries()].sort((a,b)=>{
+    const x=a[0],y=b[0];
+    return Number(verified.has(y))-Number(verified.has(x))
+      || (Date.parse(history.get(x)||"")||0)-(Date.parse(history.get(y)||"")||0)
+      || Number(priority.has(y))-Number(priority.has(x))
+      || x.localeCompare(y);
+  });
+}
+
 if (selfTest) {
+  const queueFixture=new Map([["old",[]],["new",[]],["verified",[]],["older",[]]]);
+  assert.deepEqual(orderVariantGroups(queueFixture,new Set(["verified"]),new Map([["old","2026-12-10T00:00:00Z"],["older","2026-12-09T00:00:00Z"]]),new Set(["old"])).map(([code])=>code),["verified","new","older","old"]);
   const fixture = `
     <html><head>
       <meta property="og:image" content="https://francfranc.com/cdn/shop/files/1111010041125_d1.jpg?v=1&amp;width=2000">
@@ -434,7 +447,11 @@ if (!urls.length) {
     }
     const groups=new Map();
     for(const hint of variantHints.values())if(!known.has(hint.code)){if(!groups.has(hint.code))groups.set(hint.code,[]);groups.get(hint.code).push(hint);}
-    const ordered=[...groups.entries()].sort((a,b)=>Number(priority.has(b[0]))-Number(priority.has(a[0]))||a[0].localeCompare(b[0]));
+    const previousVerified=new Set((previous.products||[]).filter(p=>p.variantAuditVerified).map(p=>p.itemCode));
+    const history=new Map(Object.entries(previous.variantAudit?.lastCheckedByCode||{}).filter(([code,date])=>groups.has(code)&&typeof date==="string"&&Number.isFinite(Date.parse(date))));
+    for(const row of previous.variantAudit?.rows||[])if(groups.has(row.code)&&!history.has(row.code)&&previous.generatedAt)history.set(row.code,previous.generatedAt);
+    const ordered=orderVariantGroups(groups,previousVerified,history,priority);
+    variantAudit.lastCheckedByCode=Object.fromEntries(history);
     variantAudit.candidateCodes=ordered.length;
     const queue=ordered.slice(0,700);
     variantAudit.deferred=ordered.length-queue.length;
@@ -449,6 +466,7 @@ if (!urls.length) {
         await sleep(1200);if(result)break;
       }
       variantAudit.checked++;
+      variantAudit.lastCheckedByCode[code]=new Date().toISOString();
       if(result&&!known.has(code)){
         products.push(result);known.add(code);variantAudit.added++;
         variantAudit.rows.push({code,status:"verified_added",url:result.url});
