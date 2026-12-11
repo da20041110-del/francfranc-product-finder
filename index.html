@@ -389,13 +389,17 @@ function renderProgressCandidates(scored){
     card.append(rank,img,title,detail,choose);catalogResults.appendChild(card);
   }
 }
+// Record validators from the exact data responses used by this page.
+const appDataValidators=new Map();
+function updateValidator(response){return response.headers.get('etag')||response.headers.get('last-modified')||'';}
+function rememberDataResponse(key,response){if(response.ok)appDataValidators.set(key,updateValidator(response));return response;}
 let catalogProducts=[];
 let productImageFeatures=new Map();
 let imageFeaturesLoadError='';
 const imageFeaturesLoadStartedAt=performance.now();
 let imageFeaturesLoadElapsedMs=null;
 let imageFeaturesMetadata={catalogGeneratedAt:null,generatedAt:null,declaredCount:0};
-let imageFeaturesReady=fetch('./image-features.json?v=20261116',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(data=>{imageFeaturesMetadata={catalogGeneratedAt:data.catalogGeneratedAt||null,generatedAt:data.generatedAt||null,declaredCount:Object.keys(data.features||{}).length};const entries=Object.entries(data.features||{});for(const [url,encoded] of entries){if(typeof encoded!=='string')continue;const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));const values=new Int8Array(bytes.buffer);if(values.length!==512)continue;const norm=Math.hypot(...values);if(!norm)continue;productImageFeatures.set(url,Float32Array.from(values,v=>v/norm));}imageFeaturesLoadElapsedMs=performance.now()-imageFeaturesLoadStartedAt;return productImageFeatures.size;}).catch(error=>{imageFeaturesLoadElapsedMs=performance.now()-imageFeaturesLoadStartedAt;imageFeaturesLoadError=error?.message||String(error);console.warn('事前解析データを読み込めませんでした:',error);return 0;});
+let imageFeaturesReady=fetch('./image-features.json?v=20261116',{cache:'no-store'}).then(r=>rememberDataResponse('image-features.json',r)).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(data=>{imageFeaturesMetadata={catalogGeneratedAt:data.catalogGeneratedAt||null,generatedAt:data.generatedAt||null,declaredCount:Object.keys(data.features||{}).length};const entries=Object.entries(data.features||{});for(const [url,encoded] of entries){if(typeof encoded!=='string')continue;const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));const values=new Int8Array(bytes.buffer);if(values.length!==512)continue;const norm=Math.hypot(...values);if(!norm)continue;productImageFeatures.set(url,Float32Array.from(values,v=>v/norm));}imageFeaturesLoadElapsedMs=performance.now()-imageFeaturesLoadStartedAt;return productImageFeatures.size;}).catch(error=>{imageFeaturesLoadElapsedMs=performance.now()-imageFeaturesLoadStartedAt;imageFeaturesLoadError=error?.message||String(error);console.warn('事前解析データを読み込めませんでした:',error);return 0;});
 function escapeHtml(value=''){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function normalizeFamilyText(value=''){
   return String(value).normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/[\s　・･‐‑‒–—―_/.,、。()（）［］【】「」『』]/g,'');
@@ -618,7 +622,7 @@ function mergeVerifiedCatalogSupplements(products){
   return products.concat(verifiedCatalogSupplements.filter(p=>!codes.has(getProductCode(p))&&getCodeStatus(p)==='normal'));
 }
 let catalogLoadTimer=setTimeout(()=>{if(!catalogProducts.length)catalogStatus.textContent='カタログの読み込みに時間がかかっています。通信を確認して、ページを開き直してください。';},12000);
-fetch('./catalog.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('catalog.json HTTP '+r.status);return r.json();}).then(data=>{
+fetch('./catalog.json',{cache:'no-store'}).then(r=>rememberDataResponse('catalog.json',r)).then(r=>{if(!r.ok)throw new Error('catalog.json HTTP '+r.status);return r.json();}).then(data=>{
   catalogProducts=Array.isArray(data.products)?mergeVerifiedCatalogSupplements(data.products):[];
   catalogDataGeneratedAt=data.generatedAt||null;
   const withImage=catalogProducts.filter(p=>p.image).length;
@@ -1415,6 +1419,53 @@ jan.addEventListener('input',()=>{
   drawBarcode(s);
   barcodeStatus.className='status';barcodeStatus.textContent='形式チェックOK。これは入力した数字から生成したバーコードです。実際の商品と一致することを確認してから使用してください。';
 });
+
+
+ // Check on launch and foreground return; never interrupt active staff work.
+(function installAutoRefresh(){
+  let checking=false,lastCheck=0,dirty=false,pending=false;
+  const initialSignature=signature(document);
+  function signature(doc){
+    return JSON.stringify([doc.title,...Array.from(doc.querySelectorAll('style,script:not([src])')).map(el=>el.textContent)]);
+  }
+  function safeToReload(){
+    return !dirty&&!document.hidden&&!imageSearchBusy&&!cameraStream&&!cameraGuide.classList.contains('open')&&!selectedPhotoFile&&!catalogQuery.value&&!jan.value;
+  }
+  function reloadFresh(){
+    if(!pending||!safeToReload())return;
+    const url=new URL(location.href);
+    url.searchParams.set('_app_update',String(Date.now()));
+    location.replace(url.href);
+  }
+  // Input, camera permission prompts, share dialogs and result selection all count as work.
+  for(const event of ['pointerdown','touchstart','keydown','input','change'])document.addEventListener(event,()=>{dirty=true;},{capture:true,passive:true});
+  async function check(){
+    if(document.hidden||checking||Date.now()-lastCheck<15000)return;
+    checking=true;lastCheck=Date.now();
+    try{
+      const url=new URL('./index.html',location.href);
+      const response=await fetch(url,{cache:'no-store'});
+      if(response.ok){
+        const remote=new DOMParser().parseFromString(await response.text(),'text/html');
+        if(remote.querySelector('script')&&signature(remote)!==initialSignature)pending=true;
+      }
+      for(const [key,old] of appDataValidators){
+        if(!old)continue;
+        try{
+          const response=await fetch(new URL(key,location.href),{method:'HEAD',cache:'no-store'});
+          const next=updateValidator(response);
+          if(response.ok&&next&&next!==old)pending=true;
+        }catch{}
+      }
+      reloadFresh();
+    }catch(error){console.debug('自動更新の確認をスキップしました',error);}
+    finally{checking=false;}
+  }
+  // A session with user input is preserved; the existing Clear button starts a fresh page.
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)void check();});
+  window.addEventListener('pageshow',()=>{void check();});
+  void check();
+})();
 
 </script>
 </body>
