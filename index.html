@@ -392,14 +392,40 @@ function renderProgressCandidates(scored){
 // Record validators from the exact data responses used by this page.
 const appDataValidators=new Map();
 function updateValidator(response){return response.headers.get('etag')||response.headers.get('last-modified')||'';}
-function rememberDataResponse(key,response){if(response.ok)appDataValidators.set(key,updateValidator(response));return response;}
+// Cache only public product data, never staff photos or search input.
+async function loadPublicData(key,fetcher=fetch,storage=globalThis.caches){
+  if(!['catalog.json','image-features.json'].includes(key))throw new Error('Unexpected data key');
+  const url=new URL(key,location.href).href;
+  let cache=null,saved=null;
+  try{if(storage){cache=await storage.open('francfranc-product-data-v1');saved=await cache.match(url);}}catch{}
+  if(saved&&updateValidator(saved)){
+    try{
+      const head=await fetcher(url,{method:'HEAD',cache:'no-store'});
+      if(head.ok&&updateValidator(head)===updateValidator(saved)){
+        const data=await saved.json();
+        if(validPublicData(key,data)){appDataValidators.set(key,updateValidator(head));return data;}
+      }
+    }catch{}
+  }
+  const response=await fetcher(url,{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const copy=cache?response.clone():null;
+  const data=await response.json();
+  if(!validPublicData(key,data))throw new Error('Invalid product data');
+  appDataValidators.set(key,updateValidator(response));
+  if(copy&&updateValidator(response)){void cache.put(url,copy).catch(()=>{});}
+  return data;
+}
+function validPublicData(key,data){
+  return Boolean(data&&typeof data.generatedAt==='string'&&(key==='catalog.json'?Array.isArray(data.products)&&data.products.length>0:data.features&&typeof data.features==='object'&&!Array.isArray(data.features)));
+}
 let catalogProducts=[];
 let productImageFeatures=new Map();
 let imageFeaturesLoadError='';
 const imageFeaturesLoadStartedAt=performance.now();
 let imageFeaturesLoadElapsedMs=null;
 let imageFeaturesMetadata={catalogGeneratedAt:null,generatedAt:null,declaredCount:0};
-let imageFeaturesReady=fetch('./image-features.json?v=20261116',{cache:'no-store'}).then(r=>rememberDataResponse('image-features.json',r)).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(data=>{imageFeaturesMetadata={catalogGeneratedAt:data.catalogGeneratedAt||null,generatedAt:data.generatedAt||null,declaredCount:Object.keys(data.features||{}).length};const entries=Object.entries(data.features||{});for(const [url,encoded] of entries){if(typeof encoded!=='string')continue;const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));const values=new Int8Array(bytes.buffer);if(values.length!==512)continue;const norm=Math.hypot(...values);if(!norm)continue;productImageFeatures.set(url,Float32Array.from(values,v=>v/norm));}imageFeaturesLoadElapsedMs=performance.now()-imageFeaturesLoadStartedAt;return productImageFeatures.size;}).catch(error=>{imageFeaturesLoadElapsedMs=performance.now()-imageFeaturesLoadStartedAt;imageFeaturesLoadError=error?.message||String(error);console.warn('事前解析データを読み込めませんでした:',error);return 0;});
+let imageFeaturesReady=loadPublicData('image-features.json').then(data=>{imageFeaturesMetadata={catalogGeneratedAt:data.catalogGeneratedAt||null,generatedAt:data.generatedAt||null,declaredCount:Object.keys(data.features||{}).length};const entries=Object.entries(data.features||{});for(const [url,encoded] of entries){if(typeof encoded!=='string')continue;const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));const values=new Int8Array(bytes.buffer);if(values.length!==512)continue;const norm=Math.hypot(...values);if(!norm)continue;productImageFeatures.set(url,Float32Array.from(values,v=>v/norm));}imageFeaturesLoadElapsedMs=performance.now()-imageFeaturesLoadStartedAt;return productImageFeatures.size;}).catch(error=>{imageFeaturesLoadElapsedMs=performance.now()-imageFeaturesLoadStartedAt;imageFeaturesLoadError=error?.message||String(error);console.warn('事前解析データを読み込めませんでした:',error);return 0;});
 function escapeHtml(value=''){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function normalizeFamilyText(value=''){
   return String(value).normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/[\s　・･‐‑‒–—―_/.,、。()（）［］【】「」『』]/g,'');
@@ -622,7 +648,7 @@ function mergeVerifiedCatalogSupplements(products){
   return products.concat(verifiedCatalogSupplements.filter(p=>!codes.has(getProductCode(p))&&getCodeStatus(p)==='normal'));
 }
 let catalogLoadTimer=setTimeout(()=>{if(!catalogProducts.length)catalogStatus.textContent='カタログの読み込みに時間がかかっています。通信を確認して、ページを開き直してください。';},12000);
-fetch('./catalog.json',{cache:'no-store'}).then(r=>rememberDataResponse('catalog.json',r)).then(r=>{if(!r.ok)throw new Error('catalog.json HTTP '+r.status);return r.json();}).then(data=>{
+loadPublicData('catalog.json').then(data=>{
   catalogProducts=Array.isArray(data.products)?mergeVerifiedCatalogSupplements(data.products):[];
   catalogDataGeneratedAt=data.generatedAt||null;
   const withImage=catalogProducts.filter(p=>p.image).length;
