@@ -20,12 +20,15 @@ async function report(){
  }catch{}finally{busy=false;}
 }
 function init(){
- const box=document.createElement('details');box.style.cssText='position:static;margin:12px auto 84px;padding:8px 12px;max-width:520px;font:12px/1.5 system-ui;color:inherit;text-align:center;';
- const label=document.createElement('summary');label.textContent='利用状況の計測について';box.append(label);
- const p=document.createElement('p');p.textContent='利用日と月ごとに変わるランダムなブラウザー識別子を管理センターへ送信します。氏名・検索内容・POS・画像は送信しません。利用人数の概算のため自動集計します。いつでも停止できます。';box.append(p);
+ const box=document.createElement('details');box.style.cssText='position:static;margin:0 auto 84px;padding:0 12px;max-width:520px;font:12px/1.5 system-ui;color:inherit;text-align:right;';
+ const label=document.createElement('summary');label.setAttribute('aria-label','利用状況の計測について');label.style.cssText='display:flex;list-style:none;align-items:center;justify-content:center;width:44px;height:44px;margin-left:auto;cursor:pointer;opacity:.75;';
+ const mark=document.createElement('span');mark.setAttribute('aria-hidden','true');mark.textContent='!';mark.style.cssText='display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border:1px solid currentColor;border-radius:50%;font:600 12px/1 system-ui;';label.append(mark);box.append(label);
+ const panel=document.createElement('div');panel.style.cssText='border:1px solid currentColor;border-radius:10px;padding:12px;text-align:left;overflow-wrap:anywhere;';box.append(panel);
+ const heading=document.createElement('strong');heading.textContent='利用状況について';panel.append(heading);
+ const p=document.createElement('p');p.textContent='利用日と月ごとに変わるランダムなブラウザー識別子を管理センターへ送信します。氏名・検索内容・POS・画像は送信しません。利用人数の概算のため自動集計します。いつでも停止できます。';panel.append(p);
  const option=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.style.cssText='appearance:auto;width:auto;height:auto;min-height:0;margin:4px;';
  try{input.checked=localStorage.getItem(pref)!=='no';}catch{}
- option.append(input,document.createTextNode('利用状況の自動集計を有効にする'));box.append(option);
+ option.append(input,document.createTextNode('利用状況の自動集計を有効にする'));panel.append(option);
  input.addEventListener('change',()=>{try{localStorage.setItem(pref,input.checked?'yes':'no');if(!input.checked)localStorage.removeItem(key);else void report();}catch{input.checked=false;}});
  document.body.append(box);void report();
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void report();});
