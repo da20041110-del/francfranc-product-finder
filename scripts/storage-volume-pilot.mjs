@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {readFile,writeFile} from "node:fs/promises";
+import {pathToFileURL} from "node:url";
 
 const clean=s=>String(s??"").normalize("NFKC").replace(/&nbsp;|&#160;/gi," ").replace(/&amp;/gi,"&").trim();
 export function validPos(pos){
@@ -48,6 +49,7 @@ export function extractSpec(html,expectedPos){
  }
  return {sizeText:fields.get("サイズ")||null,packageText:fields.get("梱包サイズ")||null,material:fields.get("素材")||null};
 }
+if(import.meta.url===pathToFileURL(process.argv[1]||"").href){
 const sample=JSON.parse(await readFile("test/storage-volume-seed.json","utf8"));
 const rows=sample.rows.map(storageRecord);
 assert.equal(rows.length,6);
@@ -69,3 +71,5 @@ assert.equal(storageRecord({...sample.rows[0],sizeText:"W20×H40cm"}).storageVol
 assert.equal(storageRecord({...sample.rows[0],packageText:"W10×D20×H30cm"}).storageVolumeLiters,6);
 await writeFile("test/storage-volume-pilot.json",JSON.stringify({version:1,scope:sample.scope,rows},null,2)+"\n");
 console.log("Storage volume pilot assertions passed; six sample records:",rows.map(r=>({pos:r.pos,liters:r.storageVolumeLiters,method:r.method})));
+
+}
