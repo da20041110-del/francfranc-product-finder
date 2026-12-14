@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'scripts/storage-volume-pilot.mjs'
+      - 'scripts/storage-volume-live-probe.mjs'
       - 'test/storage-volume-seed.json'
       - '.github/workflows/storage-volume-pilot.yml'
   workflow_dispatch:
@@ -19,9 +20,14 @@ jobs:
           node-version: '22'
       - name: Validate size extraction and storage estimates
         run: node scripts/storage-volume-pilot.mjs
+      - name: Check extraction from six live official product pages
+        run: node scripts/storage-volume-live-probe.mjs
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: storage-volume-pilot
-          path: test/storage-volume-pilot.json
+          path: |
+            test/storage-volume-pilot.json
+            test/storage-volume-live.json
           if-no-files-found: error
           retention-days: 7
