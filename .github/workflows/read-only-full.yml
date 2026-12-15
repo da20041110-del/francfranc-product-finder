@@ -11,7 +11,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 310
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,6 +33,7 @@ jobs:
           npm install --no-save --no-package-lock @xenova/transformers@2.17.2
       - name: Read public product pages once and capture sizes
         run: |
+          sleep 180
           /usr/bin/time -v node --import ./observe.mjs scripts/build-catalog.mjs --all --storage-sizes > crawl.log 2>&1 || { tail -30 crawl.log; exit 1; }
           tail -24 crawl.log | cut -c1-250
           node -e 'let c=require("./catalog.json");console.log(c.attempted,c.found,c.fetchFailed,c.noProductData,c.variantAudit.checked,c.variantAudit.added)'
@@ -40,9 +41,10 @@ jobs:
         run: |
           sed '/^if (selfTest) {/,$d' scripts/build-catalog.mjs > scripts/replay.mjs
           cat recheck.txt >> scripts/replay.mjs
-          node scripts/replay.mjs
+          node --import ./observe.mjs scripts/replay.mjs
+          node coverage.mjs
       - name: Calculate or reuse image vectors
-        run: node scripts/build-image-features.mjs
+        run: node --import ./observe.mjs scripts/build-image-features.mjs
       - name: Merge existing verified data
         run: CANDIDATE_DIR=data/verified-variant-additions node scripts/merge-verified-variant-additions.mjs
       - name: Generate independent size data and audit coverage
@@ -50,6 +52,7 @@ jobs:
           node scripts/finalize-storage-sizes.mjs
           node report.mjs
       - name: Existing publication guards against both generations
+        if: always() && hashFiles('storage-sizes.json') != ''
         run: |
           rc=0
           node scripts/check-catalog-publish.mjs HEAD || rc=1

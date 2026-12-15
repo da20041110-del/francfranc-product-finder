@@ -16,9 +16,23 @@ for (const old of lost) {
     if(!response.ok||response.url!==url){console.log("HOLD",code,response.status);continue;}
     html=await response.text();
   }
-  const row=acceptVerifiedVariant({url,code,sourceTitle:old.title,sourceUrl:old.url,label:""},html);
+  let row=acceptVerifiedVariant({url,code,sourceTitle:old.title,sourceUrl:old.url,label:""},html);
   const parsed=parseProducts(url,html)[0];
-  const exact=row&&row.image===old.image&&row.title===old.title&&row.itemCode===code&&row.urlItemCode===code;
+  const matches=p=>!!p&&p.image===old.image&&p.title===old.title&&p.itemCode===code&&p.urlItemCode===code;
+  if(!matches(row)){
+    const hints=variantLocators(html,url,[parsed]).filter(h=>h.code===code&&h.url.includes("?variant="));
+    if(hints.length===1){
+      const hint=hints[0];
+      const response=await fetch(hint.url,{headers:{"user-agent":"FrancfrancProductFinder/0.1 (authorized internal prototype)"}});
+      if(response.ok&&response.url===hint.url){
+        const other=await response.text();
+        const alt=acceptVerifiedVariant({...hint,sourceTitle:old.title},other);
+        console.log("VARIANT",code,extractVisibleItemCodes(other).join(","),!!alt,alt?.title===old.title,alt?.image===old.image);
+        if(matches(alt)){row=alt;html=other;}
+      }
+    }
+  }
+  const exact=matches(row)&&!catalog.products.some(p=>p.itemCode!==code&&(p.image===row.image||p.url===row.url));
   console.log("RECHECK",code,parsed?.itemCode,!!row,!!exact,taken.has(code)?"in crawl":exact?"test add":"hold");
   if(!exact||taken.has(code))continue;
   captureSize(sizes,row,html);
