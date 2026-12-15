@@ -1,0 +1,35 @@
+name: Full storage size catalog (test only)
+on:
+  pull_request:
+    paths:
+      - 'scripts/storage-volume-all.mjs'
+      - 'scripts/storage-volume-pilot.mjs'
+      - '.github/workflows/storage-volume-all.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: refresh-francfranc-catalog
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 175
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify parser and ambiguous dimension safeguards
+        run: |
+          node scripts/storage-volume-pilot.mjs
+          node scripts/storage-volume-all.mjs --self-test
+      - name: Collect sizes for all eligible catalog POS
+        run: node scripts/storage-volume-all.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: storage-volume-all
+          path: test/storage-volume-all.json
+          if-no-files-found: warn
+          retention-days: 14
