@@ -34,8 +34,10 @@ jobs:
         run: node scripts/build-catalog.mjs --self-test
       - name: Test catalog publication safety guard
         run: node scripts/check-catalog-publish.mjs --self-test
-      - name: Fetch all currently listed products
-        run: node scripts/build-catalog.mjs --all
+      - name: Test size extraction and independent catalog
+        run: node scripts/test-storage-size-core.mjs
+      - name: Fetch all currently listed products and capture dimensions
+        run: node scripts/build-catalog.mjs --all --storage-sizes
       - name: Install image feature extraction dependency
         run: npm install --no-save --no-package-lock @xenova/transformers@2.17.2
       - name: Build reusable product image features
@@ -45,6 +47,8 @@ jobs:
         env:
           CANDIDATE_DIR: data/verified-variant-additions
         run: node scripts/merge-verified-variant-additions.mjs
+      - name: Finalize size catalog after verified additions
+        run: node scripts/finalize-storage-sizes.mjs
       - name: Summarize catalog
         run: |
           node --input-type=module -e "import fs from 'node:fs'; const c=JSON.parse(fs.readFileSync('catalog.json','utf8')); console.log(JSON.stringify({generatedAt:c.generatedAt,attempted:c.attempted,found:c.found,withItemCode:c.products.filter(p=>p.itemCode).length,withImage:c.products.filter(p=>p.image).length,imageMatchedToVisibleCodeCount:c.imageMatchedToVisibleCodeCount,variantImageMismatchBlockedCount:c.variantImageMismatchBlockedCount},null,2))"
@@ -55,7 +59,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add catalog.json image-features.json
+          git add catalog.json image-features.json storage-sizes.json
           if git diff --cached --quiet; then
             echo "Catalog unchanged; no commit needed."
           else
