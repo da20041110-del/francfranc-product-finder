@@ -32,6 +32,8 @@ jobs:
           node-version: "22"
       - name: Verify catalog parser safety rules
         run: node scripts/build-catalog.mjs --self-test
+      - name: Test catalog publication safety guard
+        run: node scripts/check-catalog-publish.mjs --self-test
       - name: Fetch all currently listed products
         run: node scripts/build-catalog.mjs --all
       - name: Install image feature extraction dependency
@@ -46,6 +48,8 @@ jobs:
       - name: Summarize catalog
         run: |
           node --input-type=module -e "import fs from 'node:fs'; const c=JSON.parse(fs.readFileSync('catalog.json','utf8')); console.log(JSON.stringify({generatedAt:c.generatedAt,attempted:c.attempted,found:c.found,withItemCode:c.products.filter(p=>p.itemCode).length,withImage:c.products.filter(p=>p.image).length,imageMatchedToVisibleCodeCount:c.imageMatchedToVisibleCodeCount,variantImageMismatchBlockedCount:c.variantImageMismatchBlockedCount},null,2))"
+      - name: Verify generated catalog before publication
+        run: node scripts/check-catalog-publish.mjs HEAD
       - name: Publish refreshed catalog to the repository
         if: github.ref == 'refs/heads/main'
         run: |
@@ -59,5 +63,6 @@ jobs:
             # Other app/workflow changes may land while scraping takes place.
             # Rebase the generated catalog commit before pushing to avoid a race.
             git pull --rebase origin main
+            node scripts/check-catalog-publish.mjs origin/main
             git push origin HEAD:main
           fi
