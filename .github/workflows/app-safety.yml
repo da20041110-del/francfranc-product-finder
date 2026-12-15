@@ -1,0 +1,19 @@
+name: App safety regression
+on:
+  push:
+    branches: ['app/auto-refresh-20261211', main]
+    paths: ['index.html', 'scripts/test-app-safety.mjs', '.github/workflows/app-safety.yml']
+  pull_request:
+    paths: ['index.html', 'scripts/test-app-safety.mjs', '.github/workflows/app-safety.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/test-app-safety.mjs
