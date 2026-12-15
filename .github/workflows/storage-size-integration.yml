@@ -1,0 +1,25 @@
+name: Validate storage size integration
+on:
+  pull_request:
+    paths:
+      - 'scripts/storage-size-core.mjs'
+      - 'scripts/test-storage-size-core.mjs'
+      - 'scripts/finalize-storage-sizes.mjs'
+      - 'scripts/build-catalog.mjs'
+      - '.github/workflows/refresh-current-catalog.yml'
+      - '.github/workflows/storage-size-integration.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/test-storage-size-core.mjs
+      - run: node scripts/build-catalog.mjs --self-test
+      - run: node scripts/check-catalog-publish.mjs --self-test
+      - run: node --check scripts/finalize-storage-sizes.mjs
