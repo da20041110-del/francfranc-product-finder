@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const html=fs.readFileSync('index.html','utf8');
+for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)) new vm.Script(m[1]);
+function section(start,end){const a=html.indexOf(start),b=html.indexOf(end,a+start.length);assert.ok(a>=0&&b>a,start);return html.slice(a,b);}
+const source=section('const appDataValidators=new Map();','let catalogProducts=[];');
+const codes=section('function getProductCode(p){','function codeWarningText(p){')+section('function validJan(s){','function drawBarcode(s){');
+const ctx=vm.createContext({URL,location:{href:'https://example.test/app/'},console});
+vm.runInContext(source+codes+';globalThis.api={loadPublicData,getCodeStatus,getProductCode,validJan};',ctx);
+const {loadPublicData,getCodeStatus,getProductCode,validJan}=ctx.api;
+const good='1106010032266';
+assert.equal(validJan(good),true);
+assert.equal(getCodeStatus({itemCode:good,itemCodeSource:'visible_label',urlCodeMismatch:true}),'normal');
+assert.equal(getCodeStatus({itemCode:good,itemCodeSource:'structured_sku'}),'blocked');
+assert.equal(getCodeStatus({itemCode:'1106010032267',itemCodeSource:'visible_label'}),'blocked');
+assert.equal(getProductCode({urlItemCode:good}),'');
+const saved=new Map();let version='v1',calls=[],invalid=false;
+const storage={open:async()=>({match:async u=>saved.get(u)?.clone(),put:async(u,r)=>{saved.set(u,r)}})};
+function response(key,v,head=false){return new Response(head?null:JSON.stringify(invalid?{}:key==='catalog.json'?{generatedAt:v,products:[{itemCode:good}]}:{generatedAt:v,features:{x:'abc'}}),{headers:{etag:v}});}
+const fetcher=async(u,o)=>{const key=new URL(u).pathname.split('/').pop();calls.push(o.method||'GET');return response(key,version,o.method==='HEAD');};
+for(const key of ['catalog.json','image-features.json']){
+  version='v1';calls=[];await loadPublicData(key,fetcher,storage);assert.deepEqual(calls,['GET']);
+  calls=[];await loadPublicData(key,fetcher,storage);assert.deepEqual(calls,['HEAD']);
+  version='v2';calls=[];assert.equal((await loadPublicData(key,fetcher,storage)).generatedAt,'v2');assert.deepEqual(calls,['HEAD','GET']);
+  calls=[];await loadPublicData(key,fetcher,{open:async()=>{throw Error('quota')}});assert.deepEqual(calls,['GET']);
+  version='v3';invalid=true;await assert.rejects(loadPublicData(key,fetcher,storage),/Invalid product data/);invalid=false;
+}
+await assert.rejects(loadPublicData('staff-photo.jpg',fetcher,storage),/Unexpected data key/);
+// Exercise actual foreground reload closure without a browser or network.
+const updater=section('(function installAutoRefresh(){','</script>');
+for(const scenario of ['untouched','search','camera','input','hidden']){
+ let reloads=0;const listeners={};const el={textContent:'old'};
+ const doc={hidden:scenario==='hidden',title:'app',querySelectorAll:()=>[el],addEventListener:(n,f)=>listeners[n]=f};
+ const sandbox=vm.createContext({URL,Date,console,document:doc,window:{addEventListener(){}},location:{href:'https://example.test/app/',replace(){reloads++}},imageSearchBusy:scenario==='search',cameraStream:scenario==='camera'?{}:null,cameraGuide:{classList:{contains:()=>false}},selectedPhotoFile:null,catalogQuery:{value:''},jan:{value:''},appDataValidators:new Map(),fetch:async()=>({ok:true,text:async()=>{if(scenario==='input')listeners.pointerdown();return 'new'}}),DOMParser:class{parseFromString(){return {title:'app',querySelector:()=>true,querySelectorAll:()=>[{textContent:'new'}]}}}});
+ vm.runInContext(updater,sandbox);await new Promise(r=>setImmediate(r));assert.equal(reloads,scenario==='untouched'?1:0,scenario);
+}
+console.log('App safety checks passed: syntax, POS rules, both cache paths, storage failure, invalid payload, no photo cache, and foreground reload protection.');
