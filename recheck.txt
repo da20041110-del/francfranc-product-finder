@@ -1,0 +1,31 @@
+const readJSON = async f => JSON.parse(await readFile(f,"utf8"));
+const catalog = await readJSON("catalog.json");
+const current = new Set((await readJSON("baseline.json")).products.map(p=>p.itemCode));
+const lost = (await readJSON("old.json")).products.filter(p=>p.verifiedCode&&!current.has(p.itemCode));
+assert.equal(lost.length,23);
+const sizes = new Map(await readJSON("storage-size-observed.tmp.json"));
+const taken = new Set(catalog.products.map(p=>p.itemCode));
+for (const old of lost) {
+  const code=old.itemCode, url=ORIGIN+"/products/"+code;
+  let html;
+  try { html=await readFile("page-"+code,"utf8"); }
+  catch {
+    await sleep(1500);
+    const response=await fetch(url,{headers:{"user-agent":"FrancfrancProductFinder/0.1 (authorized internal prototype)"}});
+    if([403,429].includes(response.status)) throw Error("Access restricted");
+    if(!response.ok||response.url!==url){console.log("HOLD",code,response.status);continue;}
+    html=await response.text();
+  }
+  const row=acceptVerifiedVariant({url,code,sourceTitle:old.title,sourceUrl:old.url,label:""},html);
+  const parsed=parseProducts(url,html)[0];
+  const exact=row&&row.image===old.image&&row.title===old.title&&row.itemCode===code&&row.urlItemCode===code;
+  console.log("RECHECK",code,parsed?.itemCode,!!row,!!exact,taken.has(code)?"in crawl":exact?"test add":"hold");
+  if(!exact||taken.has(code))continue;
+  captureSize(sizes,row,html);
+  catalog.products.push(row); taken.add(code);
+  catalog.visibleLabelCodeCount++;catalog.imageMatchedToVisibleCodeCount++;
+}
+catalog.found=catalog.products.length;
+catalog.uniqueProductPagesFound=new Set(catalog.products.map(p=>p.url)).size;
+await writeFile("catalog.json",JSON.stringify(catalog));
+await writeFile("storage-size-observed.tmp.json",JSON.stringify([...sizes]));

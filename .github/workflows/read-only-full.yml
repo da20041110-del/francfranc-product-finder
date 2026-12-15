@@ -1,0 +1,57 @@
+name: Isolated full catalog verification for PR 45
+on:
+  push:
+    branches: [test/read-only-full-45]
+    paths: ['.github/workflows/read-only-full.yml']
+permissions:
+  contents: read
+concurrency:
+  group: refresh-francfranc-catalog
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 25
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Isolate baseline and run safety tests
+        run: |
+          git diff --exit-code 31f770d2ed2910e482484bca26c027f990bb96a2 -- scripts data catalog.json image-features.json
+          git show bda1b5c11a6ad336a41369d0b1c058eeef2f72f8:catalog.json > old.json
+          cp catalog.json baseline.json
+          node scripts/test-app-safety.mjs
+          node scripts/test-storage-size-core.mjs
+          node scripts/build-catalog.mjs --self-test
+          node scripts/check-catalog-publish.mjs --self-test
+          node --expose-gc scripts/test-catalog-memory.mjs
+          npm install --no-save --no-package-lock @xenova/transformers@2.17.2
+      - name: Read public product pages once and capture sizes
+        run: |
+          /usr/bin/time -v node --import ./observe.mjs scripts/build-catalog.mjs --all --storage-sizes > crawl.log 2>&1 || { tail -30 crawl.log; exit 1; }
+          tail -24 crawl.log | cut -c1-250
+          node -e 'let c=require("./catalog.json");console.log(c.attempted,c.found,c.fetchFailed,c.noProductData,c.variantAudit.checked,c.variantAudit.added)'
+      - name: Recheck historical POS in temporary catalog only
+        run: |
+          sed '/^if (selfTest) {/,$d' scripts/build-catalog.mjs > scripts/replay.mjs
+          cat recheck.txt >> scripts/replay.mjs
+          node scripts/replay.mjs
+      - name: Calculate or reuse image vectors
+        run: node scripts/build-image-features.mjs
+      - name: Merge existing verified data
+        run: CANDIDATE_DIR=data/verified-variant-additions node scripts/merge-verified-variant-additions.mjs
+      - name: Generate independent size data and audit coverage
+        run: |
+          node scripts/finalize-storage-sizes.mjs
+          node report.mjs
+      - name: Existing publication guards against both generations
+        run: |
+          rc=0
+          node scripts/check-catalog-publish.mjs HEAD || rc=1
+          node scripts/check-catalog-publish.mjs bda1b5c || rc=1
+          exit "$rc"
