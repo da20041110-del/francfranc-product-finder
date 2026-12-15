@@ -404,9 +404,10 @@ if (!urls.length) {
       const url = selected[nextIndex++];
       try {
         const html = await getText(url);
-        const parsed = parseProducts(url, html);
+        // Detach regex captures from page-sized strings before retaining rows or hints.
+        const parsed = structuredClone(parseProducts(url, html));
         if(collectSizes)for(const p of parsed)captureSize(observedSizes,p,html);
-        if(all)for(const hint of variantLocators(html,url,parsed))variantHints.set(hint.code+"|"+hint.url,hint);
+        if(all)for(const hint of structuredClone(variantLocators(html,url,parsed)))variantHints.set(hint.code+"|"+hint.url,hint);
         for (const product of parsed.filter((item) => item.urlCodeMismatch)) {
           console.warn("JAN_MISMATCH_DIAGNOSTIC " + JSON.stringify(diagnoseCodeMismatch(url, html, product)));
         }
@@ -465,7 +466,7 @@ if (!urls.length) {
       const attempts=[first,...(first.url===fallback.url?[]:[fallback])];
       let result=null,errors=0;
       for(const candidate of attempts){
-        try{const html=await getText(candidate.url);result=acceptVerifiedVariant(candidate,html);if(collectSizes&&result)captureSize(observedSizes,result,html);}
+        try{const html=await getText(candidate.url);result=structuredClone(acceptVerifiedVariant(candidate,html));if(collectSizes&&result)captureSize(observedSizes,result,html);}
         catch(error){errors++;console.warn("Variant probe:",candidate.url,String(error.message||error));}
         await sleep(1200);if(result)break;
       }
