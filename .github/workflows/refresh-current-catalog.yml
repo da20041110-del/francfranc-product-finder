@@ -49,6 +49,14 @@ jobs:
         run: node scripts/merge-verified-variant-additions.mjs
       - name: Finalize size catalog after verified additions
         run: node scripts/finalize-storage-sizes.mjs
+      - name: Retain finalized shelf sizes before search publication checks
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: shelf-sizes-${{ github.run_id }}-${{ github.run_attempt }}
+          path: storage-sizes.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Summarize catalog
         run: |
           node --input-type=module -e "import fs from 'node:fs'; const c=JSON.parse(fs.readFileSync('catalog.json','utf8')); console.log(JSON.stringify({generatedAt:c.generatedAt,attempted:c.attempted,found:c.found,withItemCode:c.products.filter(p=>p.itemCode).length,withImage:c.products.filter(p=>p.image).length,imageMatchedToVisibleCodeCount:c.imageMatchedToVisibleCodeCount,variantImageMismatchBlockedCount:c.variantImageMismatchBlockedCount},null,2))"
