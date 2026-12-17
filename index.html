@@ -450,6 +450,47 @@ function parseFamilyTitle(title=''){
   familyTitleCache.set(title,parsed);
   return parsed;
 }
+// Keep link evidence separate from catalog refreshes. Apply only to the
+// original saved URL. A newer variant URL must retain its exact selection.
+const productRoot='https://francfranc.com/products/';
+const verifiedDestinations=new Map([
+  // 2026-12-17: final page 品番 verified for each refill and candle.
+  ['1105120068561','1105120068554?variant=45959016579095'],
+  ['1105120068578','1105120068554?variant=45959016611863'],
+  ['1105120068585','1105120068554?variant=45959016644631'],
+  ['1105120068523','1105120068516?variant=45959015202839'],
+  ['1105120068530','1105120068516?variant=45959015235607'],
+  ['1105120068547','1105120068516?variant=45959015268375']
+]);
+const unavailableLinks=new Set([
+  // JS-selected parent returned HTTP 301 to / on 2026-12-17.
+  '1105120068479','1105120068486','1105120068493','1102020068325',
+  // Same bedding range, missing parent in catalog. Landing unconfirmed.
+  '1102030072275','1102030072282','1102030072299',
+  '1102040074689','1102040074696','1102040074702'
+]);
+// These exact second hops also redirected to the home page.
+const homeRedirects=new Set([
+  '1105120068462?variant=45959014252567','1105120068462?variant=45959014285335',
+  '1105120068462?variant=45959014318103','1102020068318?variant=45959115833367'
+]);
+function productLink(p){
+  const code=getProductCode(p);
+  const original=p.url===productRoot+code;
+  const path=typeof p.url==='string'&&p.url.startsWith(productRoot)?p.url.slice(productRoot.length):'';
+  if(!/^\d{13}(?:\?variant=\d+)?$/.test(path)||homeRedirects.has(path)||(original&&unavailableLinks.has(code))){
+    const query=code||p.title;
+    return {direct:false,href:query?'https://francfranc.com/search?q='+encodeURIComponent(query):''};
+  }
+  const target=original&&verifiedDestinations.get(code);
+  return {direct:true,href:target?productRoot+target:p.url};
+}
+function productLinkHtml(p){
+  const {direct,href}=productLink(p);
+  const notice=direct?'':'商品ページを確認できません。';
+  const label=direct?'公式商品ページを開く':'公式サイトで検索';
+  return notice+(href?'<a href="'+escapeHtml(href)+'" target="_blank" rel="noopener noreferrer">'+label+'</a>':'');
+}
 function productIdentity(p){return /^\d{13}$/.test(String(p.itemCode||''))?'pos:'+p.itemCode:'url:'+String(p.url||'')+'|'+String(p.title||'');}
 function relatedMatch(a,b){
   if(productIdentity(a)===productIdentity(b))return 0;
@@ -562,7 +603,7 @@ function renderCatalog(){
     const price=p.price?Number(p.price).toLocaleString('ja-JP')+'円':'価格未取得';
     const productCode=getProductCode(p);
     const code=productCode?escapeHtml(productCode):'品番未取得';
-    card.innerHTML=image+'<h3 style="font-size:16px;line-height:1.5">'+escapeHtml(p.title||'商品名未取得')+'</h3><p>価格：'+escapeHtml(price)+'</p><p>品番：'+code+'</p>'+codeStatusHtml(p)+'<p><a href="'+escapeHtml(p.url||'#')+'" target="_blank" rel="noopener noreferrer">公式商品ページを開く</a></p><button type="button" class="chooseProduct">バーコードを表示</button>'+renderRelatedVariants(p);
+    card.innerHTML=image+'<h3 style="font-size:16px;line-height:1.5">'+escapeHtml(p.title||'商品名未取得')+'</h3><p>価格：'+escapeHtml(price)+'</p><p>品番：'+code+'</p>'+codeStatusHtml(p)+'<p>'+productLinkHtml(p)+'</p><button type="button" class="chooseProduct">バーコードを表示</button>'+renderRelatedVariants(p);
     card.querySelector('.chooseProduct').addEventListener('click',()=>selectProduct(p,card));
     catalogResults.appendChild(card);
   }
@@ -600,8 +641,10 @@ function selectProduct(p,card){
   selectedName.textContent=p.title||'商品名未取得';
   const officialLink=document.getElementById('officialProductLink');
   if(officialLink){
-    officialLink.href=p.url||'#';
-    officialLink.hidden=!p.url;
+    const {direct,href}=productLink(p);
+    officialLink.href=href;
+    officialLink.hidden=!href;
+    officialLink.textContent=direct?'公式商品ページを開く（色違いを確認）':'商品ページを確認できません。公式サイトで検索';
   }
   if(/^\d{13}$/.test(code)&&codeStatus!=='blocked'){
     jan.value=code;
@@ -1122,7 +1165,7 @@ function renderBarcodeSearchResult(product,scannedCode){
   card.className='card';
   card.style.marginTop='12px';
   const price=product.price?Number(product.price).toLocaleString('ja-JP')+'円':'価格未取得';
-  card.innerHTML='<h3 style="font-size:16px;line-height:1.5">'+escapeHtml(product.title||'商品名未取得')+'</h3><p>価格：'+escapeHtml(price)+'</p><p>品番：'+escapeHtml(getProductCode(product))+'</p>'+codeStatusHtml(product)+'<p>バーコード読み取り結果：'+escapeHtml(scannedCode)+'（公式ページの品番と一致）</p><p><a href="'+escapeHtml(product.url||'#')+'" target="_blank" rel="noopener noreferrer">公式商品ページを開く</a></p><button type="button" class="chooseProduct">バーコードを表示</button>'+renderRelatedVariants(product);
+  card.innerHTML='<h3 style="font-size:16px;line-height:1.5">'+escapeHtml(product.title||'商品名未取得')+'</h3><p>価格：'+escapeHtml(price)+'</p><p>品番：'+escapeHtml(getProductCode(product))+'</p>'+codeStatusHtml(product)+'<p>バーコード読み取り結果：'+escapeHtml(scannedCode)+'（公式ページの品番と一致）</p><p>'+productLinkHtml(product)+'</p><button type="button" class="chooseProduct">バーコードを表示</button>'+renderRelatedVariants(product);
   if(product.image){
     const img=document.createElement('img');
     img.src=product.image;img.alt=product.title||'商品画像';img.loading='eager';
@@ -1341,7 +1384,7 @@ search.addEventListener('click',async()=>{
       const p=item.product;
       const card=document.createElement('article');card.className='card';card.style.marginTop='12px';
       const price=p.price?Number(p.price).toLocaleString('ja-JP')+'円':'価格未取得';
-      card.innerHTML='<span class="result-rank'+(top.indexOf(item)===0?' first':'')+'">'+(top.indexOf(item)+1)+'位</span><h3 style="font-size:16px;line-height:1.5">'+escapeHtml(p.title)+'</h3><p>価格：'+escapeHtml(price)+'</p><p>品番：'+escapeHtml(getProductCode(p)||'未取得')+'</p>'+codeStatusHtml(p)+'<p>'+(item.score===null?'画像の自動比較はできませんでした。':'画像類似度スコア：'+(item.score*100).toFixed(1)+'（参考値）')+'</p><p><a href="'+escapeHtml(p.url)+'" target="_blank" rel="noopener noreferrer">公式商品ページを開く</a></p><button type="button" class="chooseProduct">バーコードを表示</button>'+renderRelatedVariants(p);
+      card.innerHTML='<span class="result-rank'+(top.indexOf(item)===0?' first':'')+'">'+(top.indexOf(item)+1)+'位</span><h3 style="font-size:16px;line-height:1.5">'+escapeHtml(p.title)+'</h3><p>価格：'+escapeHtml(price)+'</p><p>品番：'+escapeHtml(getProductCode(p)||'未取得')+'</p>'+codeStatusHtml(p)+'<p>'+(item.score===null?'画像の自動比較はできませんでした。':'画像類似度スコア：'+(item.score*100).toFixed(1)+'（参考値）')+'</p><p>'+productLinkHtml(p)+'</p><button type="button" class="chooseProduct">バーコードを表示</button>'+renderRelatedVariants(p);
       const productImage=document.createElement('img');
       productImage.src=p.image;
       productImage.alt=p.title||'商品画像';
@@ -1350,15 +1393,8 @@ search.addEventListener('click',async()=>{
       productImage.addEventListener('error',()=>{
         productImage.style.display='none';
         const imageNotice=document.createElement('div');
-        imageNotice.textContent='商品画像を読み込めませんでした。公式商品ページで画像を確認してください。';
+        imageNotice.textContent='商品画像を読み込めませんでした。';
         imageNotice.style.cssText='padding:18px;background:#f0ede9;border-radius:8px;font-size:13px;line-height:1.6;margin-bottom:12px';
-        const imageLink=document.createElement('a');
-        imageLink.href=p.url||'#';
-        imageLink.target='_blank';
-        imageLink.rel='noopener noreferrer';
-        imageLink.textContent='公式商品ページで画像を見る';
-        imageLink.style.cssText='display:block;margin-top:8px';
-        imageNotice.appendChild(imageLink);
         if(!card.querySelector('.imageLoadNotice')){imageNotice.className='imageLoadNotice';card.prepend(imageNotice);}
       });
       card.prepend(productImage);
@@ -1382,7 +1418,7 @@ search.addEventListener('click',async()=>{
       card.className='card';
       card.style.marginTop='12px';
       const price=p.price?Number(p.price).toLocaleString('ja-JP')+'円':'価格未取得';
-      card.innerHTML='<h3 style="font-size:16px;line-height:1.5">'+escapeHtml(p.title||'商品名未取得')+'</h3><p>価格：'+escapeHtml(price)+'</p><p>品番：'+escapeHtml(getProductCode(p)||'未取得')+'</p>'+codeStatusHtml(p)+'<p><a href="'+escapeHtml(p.url||'#')+'" target="_blank" rel="noopener noreferrer">公式商品ページを開く</a></p><button type="button" class="chooseProduct">商品を選択して確認</button>';
+      card.innerHTML='<h3 style="font-size:16px;line-height:1.5">'+escapeHtml(p.title||'商品名未取得')+'</h3><p>価格：'+escapeHtml(price)+'</p><p>品番：'+escapeHtml(getProductCode(p)||'未取得')+'</p>'+codeStatusHtml(p)+'<p>'+productLinkHtml(p)+'</p><button type="button" class="chooseProduct">商品を選択して確認</button>';
       if(p.image){
         const img=document.createElement('img');
         img.src=p.image;img.alt=p.title||'商品画像';img.loading='eager';

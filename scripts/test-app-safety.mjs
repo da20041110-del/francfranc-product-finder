@@ -36,3 +36,27 @@ for(const scenario of ['untouched','search','camera','input','hidden']){
  vm.runInContext(updater,sandbox);await new Promise(r=>setImmediate(r));assert.equal(reloads,scenario==='untouched'?1:0,scenario);
 }
 console.log('App safety checks passed: syntax, POS rules, both cache paths, storage failure, invalid payload, no photo cache, and foreground reload protection.');
+
+// Test the same link resolver used for text, photo, barcode and related cards.
+const resolver=section('const productRoot=', 'function productIdentity(p)');
+const link=vm.runInContext(resolver+';productLink',ctx);
+const root='https://francfranc.com/products/';
+const gray='1105120068479';
+for(const itemCode of [gray,'1105120068486','1105120068493','1102020068325']){
+  const row=Object.freeze({itemCode,url:root+itemCode});
+  assert.equal(link(row).direct,false);
+  assert.equal(link(row).href,'https://francfranc.com/search?q='+itemCode);
+}
+for(const url of [undefined,'','https://francfranc.com/','https://francfranc.com/collections/all',
+  'javascript:alert(1)','https://francfranc.com.example.org/products/'+good,
+  root+'1105120068462?variant=45959014252567']){
+  assert.equal(link({itemCode:gray,url}).direct,false);
+}
+assert.equal(link({itemCode:good,url:root+good}).href,root+good);
+assert.equal(link({itemCode:'1105120068561',url:root+'1105120068561'}).href,root+'1105120068554?variant=45959016579095');
+assert.equal(link({itemCode:'1105120068523',url:root+'1105120068523'}).href,root+'1105120068516?variant=45959015202839');
+const variant=root+'1101010047050?variant=45959062388759';
+for(const itemCode of ['1101010047074',gray,'1105120068523']){
+  assert.equal(link({itemCode,url:variant}).href,variant);
+}
+console.log('Product link checks passed.');
