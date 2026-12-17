@@ -86,7 +86,9 @@ export function captureSize(rows,product,html){
    const prev=rows.get(pos);
    if(!prev||prev.sizeText!==r.sizeText||prev.packageText!==r.packageText||prev.material!==r.material){rows.set(pos,null);return;}
   }
-  rows.set(pos,r);
+  // V8 can retain the entire stripped HTML through a short sliced material
+  // or size string. Copy only the final record across the page lifetime.
+  rows.set(pos,structuredClone(r));
  }catch{ /* Size parsing must never affect the primary catalog. */ }
 }
 export function buildSizeCatalog(catalog,observed,previous={}){

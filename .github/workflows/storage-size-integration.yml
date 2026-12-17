@@ -4,6 +4,7 @@ on:
     paths:
       - 'scripts/storage-size-core.mjs'
       - 'scripts/test-storage-size-core.mjs'
+      - 'scripts/test-catalog-memory.mjs'
       - 'scripts/finalize-storage-sizes.mjs'
       - 'scripts/build-catalog.mjs'
       - '.github/workflows/refresh-current-catalog.yml'
@@ -20,6 +21,7 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/test-storage-size-core.mjs
+      - run: node --expose-gc scripts/test-catalog-memory.mjs
       - run: node scripts/build-catalog.mjs --self-test
       - run: node scripts/check-catalog-publish.mjs --self-test
       - run: node --check scripts/finalize-storage-sizes.mjs
