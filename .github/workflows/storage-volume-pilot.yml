@@ -1,0 +1,37 @@
+name: Storage volume pilot (read only)
+on:
+  pull_request:
+    paths:
+      - 'scripts/storage-volume-pilot.mjs'
+      - 'scripts/storage-volume-live-probe.mjs'
+      - 'scripts/storage-volume-category-probe.mjs'
+      - 'test/storage-volume-seed.json'
+      - '.github/workflows/storage-volume-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate size extraction and storage estimates
+        run: node scripts/storage-volume-pilot.mjs
+      - name: Check extraction from six live official product pages
+        run: node scripts/storage-volume-live-probe.mjs
+      - name: Probe size coverage in eight categories
+        run: node scripts/storage-volume-category-probe.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: storage-volume-pilot
+          path: |
+            test/storage-volume-pilot.json
+            test/storage-volume-live.json
+            test/storage-volume-category-probe.json
+          if-no-files-found: error
+          retention-days: 7

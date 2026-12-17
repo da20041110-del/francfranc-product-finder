@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "scope": "公式ページ掲載情報の少数サンプル。全件収集・現行商品確認ではない。",
+  "rows": [
+    {
+      "pos": "1106010029150",
+      "title": "クラシックフラワー トラベルバッグ ダークグレー",
+      "sizeText": "バッグ:W約535×D195×H350mm（持ち手含まず）",
+      "material": "ポリエステル",
+      "packageText": null,
+      "estimatedFoldedDepthMm": 30,
+      "sourceUrl": "https://francfranc.com/products/1106010029150",
+      "sourceType": "official_page_search_sample",
+      "note": "仮の収納厚み。未実測、運用前に検証。"
+    },
+    {
+      "pos": "1106010029174",
+      "title": "クラシックフラワー 2WAYキャリーオントート ダークグレー",
+      "sizeText": "拡張前:W約535×D195×H300mm、拡張後:W約535×D195×H400mm（持ち手含まず）",
+      "material": "ポリエステル",
+      "packageText": null,
+      "estimatedFoldedDepthMm": 30,
+      "sourceUrl": "https://francfranc.com/products/1106010029174",
+      "sourceType": "official_page_search_sample",
+      "note": "仮の収納厚み。未実測、運用前に検証。"
+    },
+    {
+      "pos": "1106080061777",
+      "title": "クラシックフラワー ハンギングポーチ L ダークグレー",
+      "sizeText": "W225×D50×H150mm\n中のPVCポーチサイズ:W約210×D30×H130mm",
+      "material": "ポリエステル",
+      "packageText": null,
+      "estimatedFoldedDepthMm": null,
+      "sourceUrl": "https://francfranc.com/products/1106080061777",
+      "sourceType": "official_page_search_sample",
+      "note": null
+    },
+    {
+      "pos": "1106080061715",
+      "title": "クラシックフラワー 圧縮オーガナイザー M ダークグレー",
+      "sizeText": "W385×D30×H245mm\n収納前のサイズ:W約385×D30～120×H245mm、収納時のサイズ:W約160×D40×H140mm",
+      "material": "ポリエステル",
+      "packageText": null,
+      "estimatedFoldedDepthMm": null,
+      "sourceUrl": "https://francfranc.com/products/1106080061715",
+      "sourceType": "official_page_search_sample",
+      "note": null
+    },
+    {
+      "pos": "1106080061739",
+      "title": "クラシックフラワー 圧縮オーガナイザー L ダークグレー",
+      "sizeText": "W435×D30×H295mm\n収納前のサイズ:W約435×D30～150×H295mm、収納時のサイズ:W約210×D60×H190mm",
+      "material": "ポリエステル",
+      "packageText": null,
+      "estimatedFoldedDepthMm": null,
+      "sourceUrl": "https://francfranc.com/products/1106080061739",
+      "sourceType": "official_page_search_sample",
+      "note": null
+    },
+    {
+      "pos": "1106080061692",
+      "title": "クラシックフラワー 圧縮オーガナイザー S ダークグレー",
+      "sizeText": "W335×D30×H195mm\n収納前のサイズ:W約335×D30～100×H195mm、収納時のサイズ:W約130×D30×H120mm",
+      "material": "ポリエステル",
+      "packageText": null,
+      "estimatedFoldedDepthMm": null,
+      "sourceUrl": "https://francfranc.com/products/1106080061692",
+      "sourceType": "official_page_search_sample",
+      "note": null
+    }
+  ]
+}
