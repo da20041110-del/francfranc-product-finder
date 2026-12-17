@@ -3,19 +3,39 @@ import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
 const valid=code=>typeof code==='string'&&/^\d{13}$/.test(code)&&[...code].reduce((s,d,i)=>s+Number(d)*(i%2?3:1),0)%10===0;
 const safe=p=>p.verifiedCode===true&&p.itemCodeSource==='visible_label'&&valid(p.itemCode);
+function lostSizes(previous,current){
+  const byPos=new Map(current.rows.map(r=>[r.pos,r]));
+  const errors=[];
+  for(const old of previous.rows){
+    if(old.sourceType!=='live_page_verified_pos')continue;
+    const row=byPos.get(old.pos);
+    if(row?.sourceType!==old.sourceType || row.sourceUrl!==old.sourceUrl ||
+       (old.storageVolumeLiters>0 && !(row.storageVolumeLiters>0)) ||
+       ['sizeText','packageText','material'].some(k=>old[k]?.trim() && !row[k]?.trim())){
+      errors.push('Previously verified size incomplete or source changed: '+old.pos);
+    }
+  }
+  return errors;
+}
 export function inspect(previous,current,features){
-  const errors=[],rows=current.products||[],seen=new Set();
+  const errors=[],rows=current.products||[],seen=new Map();
   if(!rows.length)errors.push('Empty catalog');
   for(const p of rows){
     const code=p.itemCode;
     if(seen.has(code))errors.push('Duplicate POS '+code);
-    seen.add(code);
+    seen.set(code,p);
     if(p.codeStatus==='normal'&&(!valid(code)||p.itemCodeSource!=='visible_label'))errors.push('Unsafe normal POS '+code);
     if(p.variantAuditVerified&&(!safe(p)||p.imageStatus!=='matched_visible_code'||!p.image))errors.push('Unverified variant '+code);
     if(p.image&&typeof features.features?.[p.image]!=='string')errors.push('Missing image feature '+code);
   }
   if(!current.generatedAt||current.generatedAt!==features.catalogGeneratedAt)errors.push('Catalog/image feature timestamp mismatch');
-  for(const p of previous.products||[])if(safe(p)&&!seen.has(p.itemCode))errors.push('Previously verified POS missing: '+p.itemCode+' '+p.title);
+  for(const p of previous.products||[]){
+    if(!safe(p))continue;
+    const next=seen.get(p.itemCode);
+    if(!next)errors.push('Previously verified POS missing: '+p.itemCode+' '+p.title);
+    else if(!safe(next)||['title','url','image','price'].some(k=>p[k]?.trim()&&!next[k]?.trim()))
+      errors.push('Previously verified product incomplete: '+p.itemCode);
+  }
   return errors;
 }
 if(process.argv.includes('--self-test')){
@@ -27,10 +47,26 @@ if(process.argv.includes('--self-test')){
   assert.ok(inspect(c,c,{...f,features:{}}).some(e=>e.includes('Missing image')));
   assert.ok(inspect(c,c,{...f,catalogGeneratedAt:'old'}).some(e=>e.includes('timestamp')));
   assert.ok(inspect({products:[]},{...c,products:[{...p,itemCode:'1106010032267'}]},f).some(e=>e.includes('Unsafe')));
+  for(const change of [{verifiedCode:false},{image:''},{title:' '},{price:''}]){
+    const original={...p,title:'バッグ',price:'1000'};
+    assert.ok(inspect({products:[original]},{...c,products:[{...original,...change}]},f).some(e=>e.includes('incomplete')));
+  }
+  const size={pos:p.itemCode,sourceType:'live_page_verified_pos',sourceUrl:'product',sizeText:'W10×D10×H10cm',storageVolumeLiters:1};
+  const prior={rows:[size]};
+  assert.deepEqual(lostSizes(prior,prior),[]);
+  for(const rows of [[],[{...size,sizeText:''}],[{...size,storageVolumeLiters:null}],[{...size,sourceUrl:'other'}]]){
+    assert.equal(lostSizes(prior,{rows}).length,1);
+  }
   console.log('Publish guard self-tests passed.');
 }else{
   const previous=JSON.parse(execFileSync('git',['show',(process.argv[2]||'HEAD')+':catalog.json'],{encoding:'utf8',maxBuffer:64*1024*1024}));
   const current=JSON.parse(fs.readFileSync('catalog.json','utf8')),features=JSON.parse(fs.readFileSync('image-features.json','utf8'));
   const errors=inspect(previous,current,features);
+  // Compare against the same baseline again after rebase. First publication has no sidecar.
+  const ref=process.argv[2]||'HEAD';
+  if(execFileSync('git',['ls-tree','--name-only',ref,'--','storage-sizes.json'],{encoding:'utf8'}).trim()){
+    const prior=JSON.parse(execFileSync('git',['show',ref+':storage-sizes.json'],{encoding:'utf8',maxBuffer:64*1024*1024}));
+    errors.push(...lostSizes(prior,JSON.parse(fs.readFileSync('storage-sizes.json','utf8'))));
+  }
   if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}else console.log('Catalog publish guard passed.');
 }

@@ -3,7 +3,27 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { writeFile } from "node:fs/promises";
 import { validPos } from "./storage-size-core.mjs";
+
+// Follow the scheduled entry point, including the pre-publication artifact.
+const workflow = await readFile(new URL("../.github/workflows/refresh-current-catalog.yml", import.meta.url), "utf8");
+let cursor = -1;
+for (const step of [
+  "node scripts/build-catalog.mjs --all --storage-sizes",
+  "node scripts/merge-verified-variant-additions.mjs",
+  "node scripts/finalize-storage-sizes.mjs",
+  "uses: actions/upload-artifact@v4",
+  "path: storage-sizes.json",
+  "node scripts/check-catalog-publish.mjs HEAD",
+  "git add catalog.json image-features.json storage-sizes.json",
+  "node scripts/check-catalog-publish.mjs origin/main",
+  "git push origin HEAD:main",
+]) {
+  const index = workflow.indexOf(step);
+  assert(index > cursor, "Missing or out-of-order refresh step: " + step);
+  cursor = index;
+}
 
 const count = Number(process.env.TEST_PAGES || 160);
 assert(Number.isInteger(count) && count > 0 && count <= 3785);
@@ -67,6 +87,18 @@ try {
     assert.equal(row.sizeText, size);
     assert.equal(row.storageVolumeLiters, 5.6175);
   }
+  // Simulate a restored verified product with no readable size this time.
+  const code = catalog.products[0].itemCode;
+  await writeFile("storage-sizes.json", JSON.stringify({rows:[sizes.get(code)]}));
+  sizes.delete(code);
+  await writeFile("storage-size-observed.tmp.json", JSON.stringify([...sizes]));
+  await import("./finalize-storage-sizes.mjs");
+  const finalized = await read("storage-sizes.json");
+  assert.equal(finalized.calculated, count + variants);
+  assert.equal(finalized.observed, count + variants - 1);
+  const retained = finalized.rows.find(row => row.pos === code);
+  assert.equal(retained.freshness, "previous");
+  assert.equal(retained.sizeText, size);
   log({count, variants, maxRetainedMiB:maxRetained / 2**20, peakRssKiB:process.resourceUsage().maxRSS});
   // Generous margin for live workers and compact rows. Retaining even one
   // page-sized string per record exceeds this at the default fixture count.
