@@ -60,3 +60,9 @@ for(const itemCode of ['1101010047074',gray,'1105120068523']){
   assert.equal(link({itemCode,url:variant}).href,variant);
 }
 console.log('Product link checks passed.');
+const historical={itemCode:gray,title:'ベルティーク',url:root+gray,listingStatus:'previously_verified'};
+const display=vm.runInContext('displayProductTitle',ctx);
+assert.match(display(historical),/現在の掲載は未確認/);
+assert.equal(display({...historical,listingStatus:undefined}),historical.title);
+assert.equal(link(historical).direct,false);
+assert.equal(link({...historical,url:variant}).href,variant);
