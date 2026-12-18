@@ -92,19 +92,24 @@ export function captureSize(rows,product,html){
  }catch{ /* Size parsing must never affect the primary catalog. */ }
 }
 export function buildSizeCatalog(catalog,observed,previous={}){
- const old=new Map((previous.rows||[]).filter(r=>validPos(r.pos)&&r.sourceType==="live_page_verified_pos").map(r=>[r.pos,r]));
- const rows=[],seen=new Set();
+ const old=new Map([...(previous.rows||[]),...(previous.historicalRows||[])].filter(r=>validPos(r.pos)&&r.sourceType==="live_page_verified_pos").map(r=>[r.pos,r]));
+ const rows=[],historicalRows=[],seen=new Set();
  for(const p of catalog.products||[]){
   const pos=p.itemCode;
   if(!p.verifiedCode||p.itemCodeSource!=="visible_label"||!validPos(pos)||seen.has(pos))continue;
   seen.add(pos);
-  const now=observed.get(pos);
   const prior=old.get(pos);
+  if(p.listingStatus==="previously_verified"){
+   // Archive separately so shelf consumers iterating rows cannot select these.
+   if(prior?.sourceUrl===p.url)historicalRows.push({...prior,freshness:"previous"});
+   continue;
+  }
+  const now=observed.get(pos);
   const known=now&&now.sourceUrl===p.url?now:(!observed.has(pos)&&prior?.sourceUrl===p.url?prior:null);
   if(known){
    rows.push({...known,title:p.title,status:known.storageVolumeLiters===null?"size_unparsed":"calculated",freshness:known===now?"current":"previous"});
   }else rows.push({pos,title:p.title,sourceUrl:p.url,status:"unknown",freshness:"unknown",storageVolumeLiters:null,confidence:"unknown"});
  }
  rows.sort((a,b)=>a.pos.localeCompare(b.pos));
- return {version:1,generatedAt:new Date().toISOString(),catalogGeneratedAt:catalog.generatedAt,targetCount:rows.length,calculated:rows.filter(r=>r.status==="calculated").length,observed:rows.filter(r=>r.freshness==="current").length,unknown:rows.filter(r=>r.status==="unknown").length,rows};
+ return {version:1,generatedAt:new Date().toISOString(),catalogGeneratedAt:catalog.generatedAt,targetCount:rows.length,calculated:rows.filter(r=>r.status==="calculated").length,observed:rows.filter(r=>r.freshness==="current").length,unknown:rows.filter(r=>r.status==="unknown").length,rows,historicalRows};
 }

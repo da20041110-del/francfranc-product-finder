@@ -11,6 +11,8 @@ const workflow = await readFile(new URL("../.github/workflows/refresh-current-ca
 let cursor = -1;
 for (const step of [
   "node scripts/build-catalog.mjs --all --storage-sizes",
+  "node scripts/build-image-features.mjs",
+  "node scripts/retain-verified-products.mjs",
   "node scripts/merge-verified-variant-additions.mjs",
   "node scripts/finalize-storage-sizes.mjs",
   "uses: actions/upload-artifact@v4",

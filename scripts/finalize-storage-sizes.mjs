@@ -8,11 +8,11 @@ try{previous=JSON.parse(await readFile("storage-sizes.json","utf8"));}catch(e){i
 const data=buildSizeCatalog(catalog,observed,previous);
 assert(data.targetCount>0);
 assert.equal(new Set(data.rows.map(r=>r.pos)).size,data.targetCount);
-for(const r of data.rows){
+for(const r of [...data.rows,...data.historicalRows]){
  assert(validPos(r.pos));
  assert(r.storageVolumeLiters===null||(Number.isFinite(r.storageVolumeLiters)&&r.storageVolumeLiters>0));
  assert(["current","previous","unknown"].includes(r.freshness));
 }
-assert.equal(data.rows.length,new Set(catalog.products.filter(p=>p.verifiedCode===true&&p.itemCodeSource==="visible_label"&&validPos(p.itemCode)).map(p=>p.itemCode)).size);
+assert.equal(data.rows.length,new Set(catalog.products.filter(p=>p.listingStatus!=="previously_verified"&&p.verifiedCode===true&&p.itemCodeSource==="visible_label"&&validPos(p.itemCode)).map(p=>p.itemCode)).size);
 await writeFile("storage-sizes.json",JSON.stringify(data)+"\n","utf8");
-console.log("SIZE_CATALOG "+JSON.stringify({...data,rows:undefined}));
+console.log("SIZE_CATALOG "+JSON.stringify({...data,rows:undefined,historicalRows:undefined}));

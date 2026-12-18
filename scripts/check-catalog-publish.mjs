@@ -1,14 +1,20 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {isDeepStrictEqual} from 'node:util';
 import {execFileSync} from 'node:child_process';
 const valid=code=>typeof code==='string'&&/^\d{13}$/.test(code)&&[...code].reduce((s,d,i)=>s+Number(d)*(i%2?3:1),0)%10===0;
 const safe=p=>p.verifiedCode===true&&p.itemCodeSource==='visible_label'&&valid(p.itemCode);
 function lostSizes(previous,current){
-  const byPos=new Map(current.rows.map(r=>[r.pos,r]));
+  const all=data=>[...data.rows,...(data.historicalRows||[])];
+  const currentArchive=new Set((current.historicalRows||[]).map(r=>r.pos));
+  const byPos=new Map(all(current).map(r=>[r.pos,r]));
   const errors=[];
-  for(const old of previous.rows){
+  if(byPos.size!==all(current).length)errors.push('Duplicate size POS');
+  for(const old of all(previous)){
     if(old.sourceType!=='live_page_verified_pos')continue;
     const row=byPos.get(old.pos);
+    if(currentArchive.has(old.pos)&&!isDeepStrictEqual(row,{...old,freshness:'previous'}))
+      errors.push('Historical size changed: '+old.pos);
     if(row?.sourceType!==old.sourceType || row.sourceUrl!==old.sourceUrl ||
        (old.storageVolumeLiters>0 && !(row.storageVolumeLiters>0)) ||
        ['sizeText','packageText','material'].some(k=>old[k]?.trim() && !row[k]?.trim())){
@@ -20,6 +26,10 @@ function lostSizes(previous,current){
 export function inspect(previous,current,features){
   const errors=[],rows=current.products||[],seen=new Map();
   if(!rows.length)errors.push('Empty catalog');
+  if(rows.some(p=>p.listingStatus==='previously_verified')){
+    if(current.fetchFailed>0)errors.push('Incomplete refresh: product fetch failed');
+    if(!rows.some(p=>safe(p)&&p.listingStatus!=='previously_verified'))errors.push('No fresh verified products');
+  }
   for(const p of rows){
     const code=p.itemCode;
     if(seen.has(code))errors.push('Duplicate POS '+code);
@@ -33,6 +43,8 @@ export function inspect(previous,current,features){
     if(!safe(p))continue;
     const next=seen.get(p.itemCode);
     if(!next)errors.push('Previously verified POS missing: '+p.itemCode+' '+p.title);
+    else if(next.listingStatus==='previously_verified'&&!isDeepStrictEqual(next,{...p,listingStatus:'previously_verified'}))
+      errors.push('Historical product changed: '+p.itemCode);
     else if(!safe(next)||['title','url','image','price'].some(k=>p[k]?.trim()&&!next[k]?.trim()))
       errors.push('Previously verified product incomplete: '+p.itemCode);
   }
@@ -62,11 +74,15 @@ if(process.argv.includes('--self-test')){
   const previous=JSON.parse(execFileSync('git',['show',(process.argv[2]||'HEAD')+':catalog.json'],{encoding:'utf8',maxBuffer:64*1024*1024}));
   const current=JSON.parse(fs.readFileSync('catalog.json','utf8')),features=JSON.parse(fs.readFileSync('image-features.json','utf8'));
   const errors=inspect(previous,current,features);
+  const archived=new Set(current.products.filter(p=>p.listingStatus==='previously_verified').map(p=>p.itemCode));
+  const sizes=fs.existsSync('storage-sizes.json')?JSON.parse(fs.readFileSync('storage-sizes.json','utf8')):null;
+  if(sizes?.rows.some(r=>archived.has(r.pos))||sizes?.historicalRows?.some(r=>!archived.has(r.pos)))
+    errors.push('Historical size partition mismatch');
   // Compare against the same baseline again after rebase. First publication has no sidecar.
   const ref=process.argv[2]||'HEAD';
   if(execFileSync('git',['ls-tree','--name-only',ref,'--','storage-sizes.json'],{encoding:'utf8'}).trim()){
     const prior=JSON.parse(execFileSync('git',['show',ref+':storage-sizes.json'],{encoding:'utf8',maxBuffer:64*1024*1024}));
-    errors.push(...lostSizes(prior,JSON.parse(fs.readFileSync('storage-sizes.json','utf8'))));
+    errors.push(...lostSizes(prior,sizes));
   }
   if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}else console.log('Catalog publish guard passed.');
 }

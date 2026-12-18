@@ -31,7 +31,7 @@ for (const p of additions.products) {
   seenCandidates.add(code);
   if (byCode.has(code)) { skippedExisting.push(code); continue; }
   if (!candidateFeatures.features[p.image]) throw new Error("Missing reusable image feature for " + code + ": " + p.image);
-  accepted.push(p);
+  accepted.push({...p,listingStatus:'previously_verified'});
   featureAdds.set(p.image, candidateFeatures.features[p.image]);
   byCode.set(code, p);
 }
