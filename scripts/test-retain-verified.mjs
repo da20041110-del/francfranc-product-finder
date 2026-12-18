@@ -20,7 +20,11 @@ const read=file=>JSON.parse(readFileSync(file));
 const c='catalog.json',f='image-features.json',s='storage-sizes.json';
 const published=read(c),vectors=read(f);
 const removed=published.products.filter(p=>missing.has(p.itemCode));
-assert.equal(removed.length,32);
+assert.equal(missing.size,32);
+assert.deepEqual(new Set(removed.map(p=>p.itemCode)),missing);
+// A later publication may already contain archived products. New observations
+// have no historical marker, even if the same POS was retained last time.
+const observed=({listingStatus,...product})=>product;
 const dir=mkdtempSync(join(tmpdir(),'verified-replay-'));
 const save=(file,value)=>writeFileSync(join(dir,file),JSON.stringify(value));
 const load=file=>read(join(dir,file));
@@ -38,7 +42,7 @@ const guard=expected=>script('check-catalog-publish',expected,'HEAD');
 const restore=expected=>script('retain-verified-products',expected);
 try{
   save(c,published);save(f,vectors);
-  // The published baseline had no sidecar. Simulate prior measurements.
+  // Simulate prior measurements independently of the published sidecar.
   const rows=removed.map(p=>({pos:p.itemCode,sourceType:'live_page_verified_pos',sourceUrl:p.url,
     sizeText:'W100×D100×H100mm',storageVolumeLiters:1,checkedAt:p.checkedAt}));
   save(s,{rows});
@@ -46,10 +50,10 @@ try{
   run('git',['add',c,f,s]);
   run('git',['-c','user.name=Fixture','-c','user.email=test@example.invalid','commit','-qm','prior']);
   const url='https://francfranc.com/products/1108060041205';
-  assert(removed.some(p=>p.url===url));
+  // The logged request URL is independent of today's saved variant URL.
   const failed=[{url,reason:'HTTP 429 for '+url}];
   const fresh={...published,generatedAt:'fixture',failed,fetchFailed:failed.length,
-    variantAudit:{...published.variantAudit,fetchFailed:0},products:published.products.filter(p=>!missing.has(p.itemCode))};
+    variantAudit:{...published.variantAudit,fetchFailed:0},products:published.products.filter(p=>!missing.has(p.itemCode)).map(observed)};
   const images=structuredClone(vectors);
   images.catalogGeneratedAt=fresh.generatedAt;
   for(const p of removed)delete images.features[p.image];
@@ -59,7 +63,7 @@ try{
   save(f,{...images,dimension:1});restore(/dimension/);save(f,images);
   save(c,{...fresh,products:[]});restore(/Empty refresh/);
   save(c,{...fresh,products:[...fresh.products,fresh.products[0]]});restore(/Duplicate fresh POS/);
-  save(c,{...fresh,products:[...fresh.products,{...removed[0],price:''}]});
+  save(c,{...fresh,products:[...fresh.products,{...observed(removed[0]),verifiedCode:false}]});
   restore();guard(/product incomplete/);
   save(c,fresh);save(f,images);restore();restore();
   script('merge-verified-variant-additions');
@@ -70,7 +74,7 @@ try{
   assert.deepEqual(final.failed,failed);
   assert.equal(final.fetchFailed,1);
   assert.equal(final.variantAudit.fetchFailed,0);
-  assert.equal(final.products.length,published.products.length);
+  assert.equal(final.products.filter(p=>missing.has(p.itemCode)).length,missing.size);
   assert.equal(features.catalogGeneratedAt,final.generatedAt);
   assert.equal(sizes.catalogGeneratedAt,final.generatedAt);
   assert.equal(sizes.historicalRows.length,32);
@@ -81,7 +85,7 @@ try{
     const prior=rows.find(r=>r.pos===p.itemCode);
     assert.deepEqual(sizes.historicalRows.find(r=>r.pos===p.itemCode),{...prior,freshness:'previous'});
   }
-  const returned=buildSizeCatalog({products:removed},new Map(),sizes);
+  const returned=buildSizeCatalog({products:removed.map(observed)},new Map(),sizes);
   assert.equal(returned.rows.filter(r=>r.freshness==='previous').length,32);
   console.log('Run 50170623233 conditions: 32 restored, main HTTP 429 x1, variant failures 0. PUBLICATION BLOCKED.');
   // Counterfactual control only. The failed run must never pass publication.
@@ -90,7 +94,7 @@ try{
   console.log('No-fetch-failure control only: publication guard accepted '+final.products.length+' products.');
   save(c,final);
   const archived=final.products.find(p=>missing.has(p.itemCode));
-  const changed={...archived,checkedAt:'fixture'};
+  const changed={...archived,checkedAt:archived.checkedAt+'-changed'};
   save(c,{...final,products:final.products.map(p=>p===archived?changed:p)});guard(/Historical product changed/);save(c,final);
   save(s,{...sizes,rows:[...sizes.rows,...sizes.historicalRows],historicalRows:[]});guard(/partition mismatch/);
   save(s,{...sizes,historicalRows:[]});guard(/size incomplete/);save(s,sizes);

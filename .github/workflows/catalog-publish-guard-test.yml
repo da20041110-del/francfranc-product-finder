@@ -3,7 +3,7 @@ on:
   push:
     branches: ['catalog/publish-safety-20261215']
   pull_request:
-    paths: ['scripts/check-catalog-publish.mjs', '.github/workflows/refresh-current-catalog.yml', '.github/workflows/catalog-publish-guard-test.yml']
+    paths: ['scripts/check-catalog-publish.mjs', 'scripts/retain-verified-products.mjs', 'scripts/test-retain-verified.mjs', '.github/workflows/refresh-current-catalog.yml', '.github/workflows/catalog-publish-guard-test.yml']
 permissions:
   contents: read
 jobs:
@@ -16,3 +16,4 @@ jobs:
           node-version: '22'
       - run: node scripts/check-catalog-publish.mjs --self-test
       - run: node scripts/check-catalog-publish.mjs HEAD
+      - run: node scripts/test-retain-verified.mjs
