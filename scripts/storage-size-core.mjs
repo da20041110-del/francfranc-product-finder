@@ -47,6 +47,80 @@ export function extractSpec(html,expectedPos){
  return {sizeText:fields.get("サイズ")||null,packageText:fields.get("梱包サイズ")||null,material:fields.get("素材")||null};
 }
 
+// Conservative fallback for previously unparsed official dimensions.
+const axisName=Object.freeze({W:"W",幅:"W",D:"D",奥行:"D",奥行き:"D",H:"H",高さ:"H",L:"L",長さ:"L","φ":"R","ø":"R",直径:"R"});
+const axisToken="(?:奥行き?|高さ|長さ|直径|幅|[WDHLφø])";
+const measureToken="(?:約\\s*)?"+axisToken+"\\s*[:：]?\\s*(?:約\\s*)?\\d+(?:\\.\\d+)?\\s*(?:mm|cm)?";
+const cross="\\s*[×x*]\\s*";
+const measurePrefix=new RegExp("^("+measureToken+"(?:"+cross+measureToken+"){1,2})(?=$|[\\s、,。・;(])","i");
+const measurePart=new RegExp("^(?:約\\s*)?("+axisToken+")\\s*[:：]?\\s*(?:約\\s*)?(\\d+(?:\\.\\d+)?)\\s*(mm|cm)?$","i");
+const secondary=/\s*\(\s*(?:SH|FH|AH)\s*[:：]?\s*\d+(?:\.\d+)?\s*(?:mm|cm)?\s*\)/gi;
+function exactStoragePrefix(text,{round=false,longAxis=false}={}){
+ const prepared=clean(text).replace(secondary,"");
+ const m=prepared.match(measurePrefix);
+ if(!m)return null;
+ const segments=m[1].split(/[×x*]/i).map(t=>t.trim().match(measurePart));
+ if(segments.some(x=>!x))return null;
+ const tail=prepared.slice(m[0].length).trim();
+ // Do not take part of a range or of a longer chain of dimensions.
+ if(/^[×x*~–−-]/i.test(tail)||/^\(使用時/.test(tail))return null;
+ const trailing=segments.at(-1)[3]?.toLowerCase();
+ if(!trailing)return null;
+ const explicit=new Set(segments.filter(x=>x[3]).map(x=>x[3].toLowerCase()));
+ if(explicit.size>1&&segments.some(x=>!x[3]))return null;
+ const vals=new Map();
+ for(const [,axis,num,unit] of segments){
+  const key=axisName[axis.toLowerCase()]||axisName[axis.toUpperCase()]||axisName[axis];
+  // Unicode Greek capital phi is also covered by the case-insensitive regex.
+  if(!key||vals.has(key))return null;
+  const mm=Number(num)*((unit||trailing).toLowerCase()==="cm"?10:1);
+  if(!Number.isFinite(mm)||mm<=0||mm>10000)return null;
+  vals.set(key,mm);
+ }
+ if(round&&vals.size===2&&vals.has("R")&&vals.has("H"))
+  return {widthMm:vals.get("R"),depthMm:vals.get("R"),heightMm:vals.get("H"),round:true};
+ if(vals.size===3&&vals.has("W")&&vals.has("D")&&(vals.has("H")||(longAxis&&vals.has("L"))))
+  return {widthMm:vals.get("W"),depthMm:vals.get("D"),heightMm:vals.get("H")??vals.get("L"),round:false};
+ return null;
+}
+function labeledStorageSizes(text,labels){
+ const re=new RegExp("(?:^|[\\s、,;・()])(?:"+labels+")\\s*:\\s*","gi");
+ return [...clean(text).matchAll(re)].map(m=>exactStoragePrefix(clean(text).slice(m.index+m[0].length),{longAxis:true}));
+}
+function uniqueSize(hits){
+ if(!hits.length||hits.some(x=>!x))return null;
+ const first=hits[0];
+ return hits.every(d=>d.widthMm===first.widthMm&&d.depthMm===first.depthMm&&d.heightMm===first.heightMm)?first:null;
+}
+const packageLabels="外箱|化粧箱|梱包(?:サイズ)?|パッケージ(?:サイズ)?|ボックス(?:サイズ)?|BOX(?:サイズ)?|箱(?:サイズ)?";
+const foldedLabels="ボックス時サイズ|ケース収納時(?:の?サイズ)?|収納時(?:の?サイズ)?|折りたたみ時(?:の?サイズ)?|折り畳み時(?:の?サイズ)?|折畳み時(?:サイズ)?|折りたたんだサイズ|折り畳んだサイズ|たたんだサイズ|畳んだサイズ|折り(?:畳|たた)んだ際";
+function recoverUnparsed(row){
+ const raw=clean(row.sizeText),title=clean(row.title);
+ const inline=labeledStorageSizes(raw,packageLabels);
+ const packageRaw=clean(row.packageText);
+ if(packageRaw){
+  const separate=packageRaw.match(/^(?:梱包(?:サイズ)?|外箱|箱|パッケージ(?:サイズ)?)\s*:\s*/i);
+  inline.unshift(exactStoragePrefix(separate?packageRaw.slice(separate[0].length):packageRaw,{longAxis:true}));
+ }
+ if(inline.length){
+  const d=uniqueSize(inline);
+  return d?{d,kind:"packageDims",method:"official_package_dimensions",confidence:"published"}:null;
+ }
+ const folded=labeledStorageSizes(raw,foldedLabels);
+ if(folded.length){
+  // An explicit larger packed measurement must not be silently ignored.
+  if(/(?:外袋|持ち手)\S{0,12}含む\s*:\s*[WDHL]\d/i.test(raw))return null;
+  const d=uniqueSize(folded);
+  return d?{d,kind:"storageDims",method:"official_folded_dimensions",confidence:"published"}:null;
+ }
+ // Without explicit packaging, do not treat a component of a set or an opened umbrella as the stored item.
+ if(/セット|[2-9][点個枚]組|傘|アンブレラ|カバー|カーテン|エコバッグ|トート/.test(title))return null;
+ const leading=raw.split(/[、\n]/)[0];
+ const direct=leading.replace(/^(?:本体|商品(?:サイズ)?)\s*:\s*/,"");
+ const d=exactStoragePrefix(direct,{round:true});
+ if(!d)return null;
+ return {d,kind:"productDims",method:d.round?"official_round_bounding_box":"official_product_bounding_box",confidence:"approximate"};
+}
 const norm=s=>String(s??"").normalize("NFKC").trim();
 export function evaluate(row){
  const raw=norm(row.sizeText),title=norm(row.title),mat=norm(row.material);
@@ -70,6 +144,14 @@ export function evaluate(row){
  if(clear&&softBag&&r.productDims){
   const d={...r.productDims,depthMm:Math.min(r.productDims.depthMm,30)};
   return {...r,storageDimensionsMm:d,storageVolumeLiters:d.widthMm*d.depthMm*d.heightMm/1e6,method:"estimated_folded_thickness",confidence:"estimated",assumption:"Provisional 30 mm folded depth; not measured"};
+ }
+ if(r.storageVolumeLiters===null){
+  const recovered=recoverUnparsed(row);
+  if(recovered){
+   const {round,...d}=recovered.d;
+   return {...r,[recovered.kind]:d,storageDimensionsMm:d,storageVolumeLiters:liters(d),
+    method:recovered.method,confidence:recovered.confidence};
+  }
  }
  return r;
 }

@@ -20,3 +20,32 @@ assert.equal(evaluate({...r,title:"フェイスタオル",sizeText:"W340×D800mm
 assert.equal(evaluate({...r,title:"クッションカバー",sizeText:"W450×D450mm"}).confidence,"estimated");
 assert.equal(evaluate({...r,title:"掛け布団",sizeText:"W2100×D1500mm"}).storageVolumeLiters,null);
 console.log("Size catalog integration fixtures passed; no network requests.");
+
+// Store-facing recovery: explicit outer packaging, folded state and nonstandard size notation.
+function rescue(title,sizeText,packageText=null){
+ return evaluate({...r,title,sizeText,packageText});
+}
+const kitchen=rescue("GO TABLE 鍋・フライパン6点セット","外箱:W310×D310×H130mm\n16cm鍋:W175×D175×H85mm 容量1.7L");
+assert.equal(kitchen.method,"official_package_dimensions");
+assert.equal(kitchen.storageVolumeLiters,12.493);
+const plate=rescue("美濃焼 彩り プレート M","約φ200mm×H20mm");
+assert.equal(plate.storageVolumeLiters,0.8);
+assert.equal(plate.method,"official_round_bounding_box");
+assert.equal(plate.confidence,"approximate");
+const umbrella=rescue("折りたたみ傘","親骨の長さ:470mm たたんだサイズ:約L270×W50×D60mm");
+assert.equal(umbrella.storageVolumeLiters,0.81);
+assert.equal(umbrella.method,"official_folded_dimensions");
+assert.equal(rescue("アート テーブル","W600×D480×H310mm(天板厚み15mm)収納時:W600×D480×H40mm").storageVolumeLiters,11.52);
+assert.equal(rescue("ベル チェア","W500×D560×H810(SH430)mm").storageVolumeLiters,226.8);
+assert.equal(rescue("容器","高さ4cm×幅50mm×奥行き3cm").storageVolumeLiters,0.06);
+assert.equal(rescue("まくらカバー","W700×D500mm").storageVolumeLiters,null);
+assert.equal(rescue("長傘","直径(使用時):970mm 長さ:880mm").storageVolumeLiters,null);
+assert.equal(rescue("長傘","φ970×H880mm").storageVolumeLiters,null);
+assert.equal(rescue("折りたたみ傘","ケース収納時:W60×D80×H240mm(外袋・持ち手含む:H340mm)").storageVolumeLiters,null);
+assert.equal(rescue("ディッシュバスケット","W360~490×D200×H68mm").storageVolumeLiters,null);
+assert.equal(rescue("コップ","内径:φ50×H60mm").storageVolumeLiters,null);
+assert.equal(rescue("コップ","φ50×H60mm(使用時)").storageVolumeLiters,null);
+assert.equal(rescue("セット","外箱:W310×D310×H130mm\n箱:W400×D400×H100mm").storageVolumeLiters,null);
+assert.equal(rescue("セット","小:W50×D100×H20mm\n大:W75×D125×H30mm").storageVolumeLiters,null);
+assert.equal(rescue("収納ケース","W20cm×D30×H40(SH30)mm").storageVolumeLiters,null);
+console.log("Size recovery fixtures passed: package/folded priorities, geometry, units, main item and ambiguous sizes remaining unknown.");
