@@ -71,8 +71,9 @@ export function cutOut(source,x,y,segmenter){
   const overlay=canvas(w,h),o=overlay.getContext('2d');
   o.fillStyle='rgba(22,16,13,.42)';o.fillRect(0,0,w,h);
   o.globalCompositeOperation='destination-out';o.drawImage(alpha,0,0,w,h);
-  o.globalCompositeOperation='source-over';
-  o.shadowColor='#ffe0a0';o.shadowBlur=6;o.drawImage(contour,0,0,w,h);
+  const edge=canvas(w,h),eb=edge.getContext('2d');
+  eb.shadowColor='#f8dfa5';eb.shadowBlur=8;eb.drawImage(contour,0,0,w,h);
+  eb.shadowBlur=0;eb.drawImage(contour,0,0,w,h);
   // Composite the selected subject over neutral white for the catalog image model.
   px.globalCompositeOperation='destination-in';px.drawImage(alpha,0,0,w,h);
   const l=Math.floor(left*w/width),t=Math.floor(top*h/height);
@@ -81,5 +82,5 @@ export function cutOut(source,x,y,segmenter){
   const cropped=canvas(side,side),cc=cropped.getContext('2d');
   cc.fillStyle='#f8f8f8';cc.fillRect(0,0,side,side);
   cc.drawImage(pixels,l,t,cw,ch,Math.floor((side-cw)/2),Math.floor((side-ch)/2),cw,ch);
-  return {overlay,cropped,coverage:selection.coverage};
+  return {overlay,edge,cropped,coverage:selection.coverage};
 }

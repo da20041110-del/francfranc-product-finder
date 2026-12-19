@@ -100,10 +100,18 @@ footer.app-footer{position:fixed;left:50%;right:auto;bottom:calc(18px + env(safe
 #photo.search-active{display:block!important;visibility:visible!important;opacity:1!important}
 #photoStage{position:relative;display:flow-root}
 #photoStage.focus-enabled #photo,#photoStage.outline-enabled #photo{cursor:crosshair}
-#photoOutlineOverlay{position:absolute;pointer-events:none;max-width:none}
-#photoOutlineOverlay.outline-reveal{animation:outlineReveal .38s ease-out both}
-@keyframes outlineReveal{from{opacity:0}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){#photoOutlineOverlay.outline-reveal{animation:none}}
+#photoOutlineOverlay,#photoOutlineEdge{position:absolute;pointer-events:none;max-width:none}
+#photoOutlineOverlay.outline-reveal{animation:outlineDim .25s ease-out both}
+#photoOutlineEdge.outline-reveal{animation:outlineSweep .45s ease-out both}
+@keyframes outlineDim{from{opacity:0}to{opacity:1}}
+@keyframes outlineSweep{
+  0%{opacity:0;clip-path:inset(0 100% 0 0)}
+  25%{opacity:1}
+  100%{opacity:1;clip-path:inset(0 0 0 0)}
+}
+@media(prefers-reduced-motion:reduce){
+  #photoOutlineOverlay.outline-reveal,#photoOutlineEdge.outline-reveal{animation:none}
+}
 #photoOutlineToggle{min-height:44px;color:#53382e;background:#f8eee4;border:1px solid #af9486}
 #photoOutlineToggle[aria-pressed="true"]{color:#fff;background:#70503e}
 #photoOutlineStatus{margin:8px 0 0}
@@ -135,10 +143,10 @@ footer.app-footer{position:fixed;left:50%;right:auto;bottom:calc(18px + env(safe
   <img id="photo" alt="撮影した商品写真">
   <span id="photoFocusBox" hidden aria-hidden="true"></span>
   <canvas id="photoOutlineOverlay" width="1" height="1" hidden aria-hidden="true"></canvas>
+  <canvas id="photoOutlineEdge" width="1" height="1" hidden aria-hidden="true"></canvas>
 </div>
-<button type="button" id="photoOutlineToggle" aria-pressed="false" aria-controls="photoOutlineStatus" hidden>輪郭で切り抜く（試験）</button>
 <p id="photoOutlineStatus" class="note" role="status" hidden></p>
-<button type="button" id="photoFocusToggle" aria-expanded="false" aria-controls="photoFocusControls" hidden>四角い枠で絞る</button>
+<button type="button" id="photoFocusToggle" aria-expanded="false" aria-controls="photoFocusControls" hidden>白枠で調整</button>
 <div id="photoFocusControls" hidden>
   <p id="photoFocusHint" class="note">写真の中で、探したい商品をタップ。枠を商品全体に合わせて検索してください。キーボードでは矢印キーで枠を動かせます。</p>
   <label for="photoFocusSize">枠の大きさ</label>
@@ -312,7 +320,7 @@ clearAppButton.addEventListener('click',()=>{
   barcodePhoto.removeAttribute('src');
   selectedPhotoFile=null;
   resetPhotoFocus(false);
-  resetOutline(false);
+  resetOutline();
   selectedPhotoMode='product';
   file.value='';
   libraryFile.value='';
@@ -756,35 +764,36 @@ const photoFocusToggle=document.getElementById('photoFocusToggle');
 const photoFocusControls=document.getElementById('photoFocusControls');
 const photoFocusSize=document.getElementById('photoFocusSize');
 const photoFocusBox=document.getElementById('photoFocusBox');
-const outlineToggle=document.getElementById('photoOutlineToggle');
 const outlineStatus=document.getElementById('photoOutlineStatus');
 const outlineOverlay=document.getElementById('photoOutlineOverlay');
+const outlineEdge=document.getElementById('photoOutlineEdge');
 let photoFocus=null;
 let outlineEnabled=false,outlineEpoch=0,outlinePick=null,outlineKeyboard={x:.5,y:.5};
 function placeOutline(){
   const shown=outlinePick&&displayedPhotoRect();
   if(!shown)return;
   const stage=photoStage.getBoundingClientRect();
-  outlineOverlay.style.left=(shown.left-stage.left)+'px';
-  outlineOverlay.style.top=(shown.top-stage.top)+'px';
-  outlineOverlay.style.width=shown.width+'px';
-  outlineOverlay.style.height=shown.height+'px';
+  for(const canvas of [outlineOverlay,outlineEdge]){
+    canvas.style.left=(shown.left-stage.left)+'px';
+    canvas.style.top=(shown.top-stage.top)+'px';
+    canvas.style.width=shown.width+'px';
+    canvas.style.height=shown.height+'px';
+  }
 }
 function clearOutlineSelection(){
   outlinePick=null;
-  outlineOverlay.hidden=true;
-  outlineOverlay.classList.remove('outline-reveal');
-  outlineOverlay.width=outlineOverlay.height=1;
-  search.textContent='この写真から商品を検索';
+  for(const canvas of [outlineOverlay,outlineEdge]){
+    canvas.hidden=true;
+    canvas.classList.remove('outline-reveal');
+    canvas.width=canvas.height=1;
+  }
 }
-function resetOutline(available){
+const outlineHelp='写真の中の商品をタップすると、その範囲で検索します。';
+function resetOutline(){
   outlineEnabled=false;
   outlineEpoch++;
   outlineKeyboard={x:.5,y:.5};
   clearOutlineSelection();
-  outlineToggle.hidden=!available;
-  outlineToggle.setAttribute('aria-pressed','false');
-  outlineToggle.textContent='輪郭で切り抜く（試験）';
   outlineStatus.hidden=true;
   outlineStatus.textContent='';
   photoStage.classList.remove('outline-enabled');
@@ -792,6 +801,15 @@ function resetOutline(available){
     photo.removeAttribute('tabindex');
     photo.removeAttribute('aria-describedby');
   }
+}
+function enableTapOutline(){
+  outlineEnabled=true;
+  outlineStatus.hidden=false;
+  outlineStatus.textContent=outlineHelp;
+  search.textContent='写真全体で検索';
+  photo.tabIndex=0;
+  photo.setAttribute('aria-describedby','photoOutlineStatus');
+  photoStage.classList.add('outline-enabled');
 }
 function readyFrame(){return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));}
 async function selectOutline(x,y){
@@ -802,45 +820,37 @@ async function selectOutline(x,y){
   let timer;
   try{
     const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('load timeout')),18000);});
-    const {getSegmenter,cutOut}=await Promise.race([import('./photo-outline.mjs?v=1'),timeout]);
+    const {getSegmenter,cutOut}=await Promise.race([import('./photo-outline.mjs?v=2'),timeout]);
     const runtime=await Promise.race([getSegmenter(),timeout]);
     await readyFrame();
-    if(run!==outlineEpoch||!outlineEnabled)return;
+    if(run!==outlineEpoch||!outlineEnabled||imageSearchBusy)return;
     const pick=cutOut(photo,x,y,runtime);
     if(!pick){
-      outlineStatus.textContent='輪郭がはっきりしませんでした。商品をタップし直すか、「四角い枠で絞る」を使ってください。';
+      outlineStatus.textContent='輪郭がはっきりしませんでした。商品をタップし直すか、「白枠で調整」を使ってください。';
       return;
     }
     outlinePick=pick;
-    outlineOverlay.width=pick.overlay.width;outlineOverlay.height=pick.overlay.height;
-    outlineOverlay.getContext('2d').drawImage(pick.overlay,0,0);
+    for(const [canvas,source] of [[outlineOverlay,pick.overlay],[outlineEdge,pick.edge]]){
+      canvas.width=source.width;canvas.height=source.height;
+      canvas.getContext('2d').drawImage(source,0,0);
+      canvas.hidden=false;
+      canvas.classList.add('outline-reveal');
+    }
     placeOutline();
-    outlineOverlay.hidden=false;
-    outlineOverlay.classList.add('outline-reveal');
-    outlineStatus.textContent='光っている範囲が検索対象です。違う場合は商品をタップし直してください。';
-    search.textContent='この商品で検索';
+    outlineStatus.textContent='この範囲で検索中…';
+    await runPhotoSearch(pick.cropped);
+    if(run===outlineEpoch&&outlineEnabled){
+      outlineStatus.textContent='選んだ範囲を表示中。候補が違うときは、タップし直すか白枠で調整できます。';
+    }
   }catch(e){
     if(run!==outlineEpoch||!outlineEnabled)return;
     console.warn('輪郭選択が使えませんでした。',e);
-    outlineStatus.textContent='輪郭認識を使えませんでした。「四角い枠で絞る」か写真全体で検索できます。';
+    outlineStatus.textContent='輪郭認識を使えませんでした。「白枠で調整」か写真全体で検索できます。';
   }finally{clearTimeout(timer);}
 }
 function outlineBlob(crop){
   return new Promise((resolve,reject)=>crop.toBlob(blob=>blob?resolve(blob):reject(new Error('切り抜きを作れませんでした。')),'image/jpeg',.94));
 }
-outlineToggle.addEventListener('click',()=>{
-  if(imageSearchBusy||!selectedPhotoFile||selectedPhotoMode==='barcode'||!displayedPhotoRect())return;
-  if(outlineEnabled){resetOutline(true);return;}
-  resetPhotoFocus(true);
-  outlineEnabled=true;
-  outlineToggle.setAttribute('aria-pressed','true');
-  outlineToggle.textContent='輪郭選択をやめる';
-  outlineStatus.hidden=false;
-  outlineStatus.textContent='写真の中の、探したい商品をタップしてください。';
-  photo.tabIndex=0;
-  photo.setAttribute('aria-describedby','photoOutlineStatus');
-  photoStage.classList.add('outline-enabled');
-});
 window.addEventListener('resize',placeOutline);
 function focusCropRect(width,height,x,y,fraction){
   const edge=Math.min(width,height);
@@ -874,7 +884,7 @@ function resetPhotoFocus(available){
   photoFocus=null;
   photoFocusSize.value='70';
   photoFocusToggle.hidden=!available;
-  photoFocusToggle.textContent='四角い枠で絞る';
+  photoFocusToggle.textContent='白枠で調整';
   photoFocusToggle.setAttribute('aria-expanded','false');
   photoFocusControls.hidden=true;
   photoStage.classList.remove('focus-enabled');
@@ -884,10 +894,15 @@ function resetPhotoFocus(available){
 }
 photoFocusToggle.addEventListener('click',()=>{
   if(imageSearchBusy||!selectedPhotoFile||selectedPhotoMode==='barcode'||!displayedPhotoRect())return;
-  if(photoFocus){resetPhotoFocus(true);return;}
-  resetOutline(true);
+  if(photoFocus){
+    resetPhotoFocus(true);
+    enableTapOutline();
+    return;
+  }
+  resetOutline();
   photoFocus={x:.5,y:.5};
-  photoFocusToggle.textContent='写真全体に戻す';
+  search.textContent='白枠で検索';
+  photoFocusToggle.textContent='商品をタップする方法に戻す';
   photoFocusToggle.setAttribute('aria-expanded','true');
   photoFocusControls.hidden=false;
   photoStage.classList.add('focus-enabled');
@@ -913,7 +928,7 @@ photo.addEventListener('keydown',e=>{
     else if(Array.isArray(move)){
       e.preventDefault();
       outlineKeyboard={x:Math.max(0,Math.min(1,outlineKeyboard.x+move[0])),y:Math.max(0,Math.min(1,outlineKeyboard.y+move[1]))};
-      void selectOutline(outlineKeyboard.x,outlineKeyboard.y);
+      outlineStatus.textContent='矢印キーで選択位置を移動。Enterで検索します。';
     }
     return;
   }
@@ -1034,7 +1049,7 @@ document.getElementById('takePhoto').addEventListener('click',async()=>{
   const isBarcodeMode=cameraMode==='barcode';
   const capturedFile=new File([blob],isBarcodeMode?'barcode-photo.jpg':'product-photo.jpg',{type:'image/jpeg',lastModified:Date.now()});
   await stopCamera();
-  handlePhotoFile(capturedFile,isBarcodeMode?'バーコード部分を切り抜きました。線と数字がはっきり写っているか確認して検索してください。':'画面の枠に合わせて切り抜きました。商品全体が写っているか確認してから検索してください。',isBarcodeMode?'barcode':'product');
+  handlePhotoFile(capturedFile,isBarcodeMode?'バーコード部分を切り抜きました。線と数字がはっきり写っているか確認して検索してください。':'写真の中の、探したい商品をタップしてください。',isBarcodeMode?'barcode':'product');
 });
 if(libraryPick)libraryPick.addEventListener('click',()=>libraryFile.click());
 function handlePhotoFile(f,message,mode='product'){
@@ -1047,7 +1062,7 @@ function handlePhotoFile(f,message,mode='product'){
   selectedPhotoFile=f;
   selectedPhotoMode=mode;
   resetPhotoFocus(false);
-  resetOutline(false);
+  resetOutline();
   photo.style.display='none';
   search.disabled=true;
   photoStatus.className='status';
@@ -1060,14 +1075,16 @@ function handlePhotoFile(f,message,mode='product'){
   barcodePhoto.src=barcodePhotoUrl;
   photo.onload=()=>{
     photo.style.display='block';
-    outlineToggle.hidden=photoFocusToggle.hidden=mode==='barcode';
+    photoFocusToggle.hidden=mode==='barcode';
+    if(mode==='product')enableTapOutline();
+    else search.textContent='バーコードを検索';
     search.disabled=false;
     requestAnimationFrame(()=>{
       const photoBlock=photo.closest('.card')||photo.parentElement;
       (photoBlock||search).scrollIntoView({behavior:'smooth',block:'center'});
     });
     photoStatus.className='status';
-    photoStatus.textContent=message||'写真を読み込みました。「商品を検索する」を押すと、カタログの画像と比較します。';
+    photoStatus.textContent=message||'写真を読み込みました。探したい商品をタップしてください。';
   };
   photo.onerror=()=>{
     photo.style.display='none';
@@ -1117,7 +1134,7 @@ function handlePhotoChange(input){
     photoStatus.textContent='写真が選択されませんでした。もう一度お試しください。';
     return;
   }
-  handlePhotoFile(f,'写真を読み込みました。「商品を検索する」を押すと、カタログの画像と比較します。');
+  handlePhotoFile(f,'写真を読み込みました。探したい商品をタップしてください。');
 }
 file.addEventListener('change',()=>handlePhotoChange(file));
 
@@ -1406,7 +1423,14 @@ function renderBarcodeSearchResult(product,scannedCode){
   // Bring the verified barcode match into view automatically.
   catalogResults.scrollIntoView({behavior:'smooth',block:'start'});
 }
-search.addEventListener('click',async()=>{
+search.addEventListener('click',()=>{void runPhotoSearch();});
+async function runPhotoSearch(outline=null){
+  if(imageSearchBusy)return;
+  if(!outline&&outlineEnabled){
+    outlineEpoch++;
+    clearOutlineSelection();
+    outlineStatus.textContent=outlineHelp;
+  }
   photoStatus.hidden=false;
   keepSelectedPhotoVisible();
   // iPhone Safari may scroll the focused search button into view,
@@ -1424,11 +1448,6 @@ search.addEventListener('click',async()=>{
   if(imageSearchBusy){photoStatus.textContent='すでに検索処理中です。少し待ってください。';return;}
   const photoFile=selectedPhotoFile;
   const focus=photoFocus?{...photoFocus,fraction:+photoFocusSize.value/100}:null;
-  const outline=outlineEnabled?outlinePick?.cropped:null;
-  if(outlineEnabled&&!outline){
-    photoStatus.textContent='写真の商品をタップして輪郭を選ぶか、輪郭選択をやめて検索してください。';
-    return;
-  }
   if(!photoFile){photoStatus.textContent='先に商品写真を選んでください。';return;}
   imageSearchBusy=true;stopImageSearch=false;search.disabled=true;
   clearSelectedBarcode();
@@ -1473,7 +1492,7 @@ search.addEventListener('click',async()=>{
   let modelLoadMs=0,queryEmbedMs=0,cropEmbedMs=0,featureWaitMs=0,compareMs=0;
   let photoUrl='';
   const scored=[];
-  outlineToggle.disabled=photoFocusToggle.disabled=photoFocusSize.disabled=true;
+  photoFocusToggle.disabled=photoFocusSize.disabled=true;
   try{
     photoStatus.textContent='バーコードを確認中です…';
     let barcodeNotice='';
@@ -1616,6 +1635,17 @@ search.addEventListener('click',async()=>{
     searchDiagnostics.className='note';
     searchDiagnostics.textContent='比較対象 '+maxToCheck+'件／比較成功 '+scored.length+'件／画像取得・比較失敗 '+failedImageCount+'件／再利用 '+cachedCount+'件';
     catalogResults.appendChild(searchDiagnostics);
+    if(outline){
+      const adjust=document.createElement('button');
+      adjust.type='button';adjust.className='secondary';
+      adjust.textContent='白枠で調整して探し直す';
+      adjust.addEventListener('click',()=>{
+        if(imageSearchBusy||!selectedPhotoFile||!outlineEnabled)return;
+        photoFocusToggle.click();
+        photoStage.scrollIntoView({block:'center',behavior:'auto'});
+      });
+      catalogResults.appendChild(adjust);
+    }
     for(const item of top){
       const p=item.product;
       const card=document.createElement('article');card.className='card';card.style.marginTop='12px';
@@ -1671,10 +1701,10 @@ search.addEventListener('click',async()=>{
     catalogResults.scrollIntoView({behavior:'smooth',block:'start'});
   }finally{
     if(photoUrl)URL.revokeObjectURL(photoUrl);
-    outlineToggle.disabled=photoFocusToggle.disabled=photoFocusSize.disabled=false;
+    photoFocusToggle.disabled=photoFocusSize.disabled=false;
     imageSearchBusy=false;search.disabled=!selectedPhotoFile;
   }
-});
+}
 const jan=document.getElementById('jan');
 const svg=document.getElementById('barcode');
 const barcodeStatus=document.getElementById('barcodeStatus');
