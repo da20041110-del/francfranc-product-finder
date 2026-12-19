@@ -112,3 +112,60 @@ assert.equal([...autoOutline.matchAll(/await runPhotoSearch\(pick.cropped\)/g)].
 assert.match(photoSearch,/if\(!outline&&outlineEnabled\)\{\s*outlineEpoch\+\+;/);
 assert.match(html,/@media\(prefers-reduced-motion:reduce\)/);
 console.log('Tap-to-search checks passed: one result per active tap, stop stale selections, preserve full-photo search and reduced motion.');
+
+const products=JSON.parse(fs.readFileSync(new URL('../catalog.json',import.meta.url),'utf8')).products;
+const displayImage=vm.runInContext(section('const verifiedResultImages=','function getCodeStatus(p){')+';resultProductImage',vm.createContext({getProductCode:p=>p.itemCode||''}));
+for(const [code,suffix] of [['1108040024938',/_d1_.*_x600\.jpg/],['1111030096303',/_A_x600\.jpg/]]){
+  const p=products.find(p=>p.itemCode===code);
+  assert.ok(p);
+  assert.match(displayImage(p),suffix);
+  assert.match(displayImage(p),new RegExp(code));
+  assert.equal(displayImage({...p,itemCodeSource:'structured_sku'}),p.image);
+  assert.equal(displayImage({...p,imageStatus:'blocked_variant_image_mismatch'}),'');
+}
+assert.equal(displayImage({itemCode:'1108040024914',image:'existing'}),'existing');
+assert.match(photoSearch,/productImage\.src=resultImageUrl/);
+assert.match(photoSearch,/productImageFeatures\.get\(p\.image\)/);
+assert.match(photoSearch,/height:210px;object-fit:contain/);
+
+const rectStage={width:360,height:500,left:0,top:100};
+const rectFrame={width:320,height:320,left:20,top:190,right:340,bottom:510};
+const captureEvents=[];
+let encode;
+const mockCanvas={getContext:()=>({drawImage:(...args)=>captureEvents.push(args)}),toBlob:f=>{encode=f}};
+const mockContext=vm.createContext({
+  cameraStream:{},cameraMode:'product',pendingCapture:null,imageSearchBusy:false,
+  cameraGuide:{classList:{contains:()=>true}},cameraVideo:{videoWidth:1920,videoHeight:1080,readyState:3},
+  cameraStage:{getBoundingClientRect:()=>rectStage,querySelector:()=>({getBoundingClientRect:()=>rectFrame})},
+  cameraFocusHelp:{textContent:''},cameraCanvas:mockCanvas,
+  stopCamera:async()=>{mockContext.pendingCapture=null;mockContext.cameraStream=null;},File,
+  handlePhotoFile:(file,message,mode,selection)=>captureEvents.push({file,mode,selection}),
+});
+const capture=vm.runInContext(section('async function captureCameraFrame(', 'if(libraryPick)')+';captureCameraFrame',mockContext);
+await capture({x:1,y:100});
+assert.equal(captureEvents.length,0,'ignore outside the frame');
+const take=capture({x:100,y:430});
+await capture({x:200,y:300});
+assert.equal(captureEvents.length,1,'serialize taps while encoding');
+encode(new Blob(['jpeg']));
+await take;
+const chosen=captureEvents[1];
+assert.equal(chosen.mode,'product');
+assert.ok(Math.abs(chosen.selection.x-.25)<.002 && Math.abs(chosen.selection.y-.75)<.002);
+mockContext.cameraStream={};
+const cancel=capture({x:100,y:430});
+await mockContext.stopCamera();
+encode(new Blob(['jpeg']));
+await cancel;
+assert.equal(captureEvents.length,3,'return before result if camera was closed');
+mockContext.cameraStream={};
+mockContext.cameraMode='barcode';
+const barcodeCapture=capture();
+encode(new Blob(['jpeg']));
+await barcodeCapture;
+assert.equal(captureEvents[4].file.name,'barcode-photo.jpg');
+assert.equal(captureEvents[4].selection,null);
+assert.match(html,/id="takePhoto" hidden/);
+assert.match(html,/takePhoto\.hidden=!barcode/);
+assert.match(html,/f===selectedPhotoFile[\s\S]{0,110}selectOutline\(selection.x,selection.y\)/);
+console.log('Live camera and result image checks passed: in-frame coordinates, no double capture, close guard, barcode isolation, exact image matches and unchanged model input.');
