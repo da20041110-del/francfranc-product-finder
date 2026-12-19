@@ -62,6 +62,19 @@ jobs:
       - name: Summarize catalog
         run: |
           node --input-type=module -e "import fs from 'node:fs'; const c=JSON.parse(fs.readFileSync('catalog.json','utf8')); console.log(JSON.stringify({generatedAt:c.generatedAt,attempted:c.attempted,found:c.found,withItemCode:c.products.filter(p=>p.itemCode).length,withImage:c.products.filter(p=>p.image).length,imageMatchedToVisibleCodeCount:c.imageMatchedToVisibleCodeCount,variantImageMismatchBlockedCount:c.variantImageMismatchBlockedCount},null,2))"
+      - name: Stage independently verified additions without publishing
+        id: stage_additions
+        continue-on-error: true
+        run: node scripts/stage-verified-catalog-additions.mjs HEAD verified-catalog-additions.json
+      - name: Retain verified additions for review
+        if: steps.stage_additions.outputs.count != '' && steps.stage_additions.outputs.count != '0'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-catalog-additions-${{ github.run_id }}-${{ github.run_attempt }}
+          path: verified-catalog-additions.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Verify generated catalog before publication
         run: node scripts/check-catalog-publish.mjs HEAD
       - name: Publish refreshed catalog to the repository
