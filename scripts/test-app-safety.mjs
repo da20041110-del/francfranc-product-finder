@@ -82,36 +82,21 @@ assert.deepEqual(rect(720,960,0,0,.50),{left:0,top:0,side:360});
 assert.deepEqual(rect(720,960,1,1,.50),{left:360,top:600,side:360});
 assert.deepEqual(rect(640,400,.5,.5,1),{left:120,top:0,side:400});
 assert.deepEqual(rect(1,1,.5,.5,.25),{left:0,top:0,side:1});
-const photoSearch=section('async function runPhotoSearch(outline=null){','const jan=');
+const photoSearch=section('async function runPhotoSearch(){','const jan=');
 assert.ok(photoSearch.indexOf('detectEan13FromPhoto(barcodePhoto)')<photoSearch.indexOf('await focusedSearchPhoto(focus)'));
-assert.match(photoSearch,/const searchPhoto=outline\?await outlineBlob\(outline\):focus\?await focusedSearchPhoto\(focus\):photoFile/);
+assert.match(photoSearch,/const searchPhoto=focus\?await focusedSearchPhoto\(focus\):photoFile/);
 assert.match(photoSearch,/createCropDataUrls\(searchPhoto\)/);
 console.log('Photo focus checks passed: original-pixel geometry, edge bounds, barcode precedence and unmodified default source.');
 
-const {readTapMask}=await import('../photo-outline.mjs');
-const mask=Uint8Array.from([
-  0,0,0,0,0,0,
-  0,1,1,0,1,0,
-  0,1,1,0,1,0,
-  0,0,0,0,0,0
-]);
-const s=readTapMask(mask,6,4,.2,.3);
-assert.deepEqual([s.left,s.top,s.right,s.bottom],[1,1,3,3]);
-assert.equal(s.keep[10],0,'do not include separate foreground objects');
-assert.equal(readTapMask(mask,6,4,.5,.5),null,'do not infer a selection from background');
-assert.equal(readTapMask(mask,6,4,NaN,.5),null);
-assert.equal(readTapMask(mask,5,4,.2,.3),null);
-assert.equal(readTapMask(new Uint8Array(24).fill(1),6,4,.2,.3),null,'reject whole photo mask');
-assert.ok(photoSearch.indexOf('detectEan13FromPhoto(barcodePhoto)')<photoSearch.indexOf('await outlineBlob(outline)'),'barcode priority uses original photo');
-console.log('Outline mask checks passed: tap ownership, disconnected region rejection, malformed or broad mask rejection, and original-image POS precedence.');
-
-const autoOutline=section('async function selectOutline(x,y){','function outlineBlob(crop){');
-assert.match(autoOutline,/if\(run!==outlineEpoch\|\|!outlineEnabled\|\|imageSearchBusy\)return;/);
-assert.match(autoOutline,/if\(!pick\)[\s\S]+?return;/);
-assert.equal([...autoOutline.matchAll(/await runPhotoSearch\(pick.cropped\)/g)].length,1);
-assert.match(photoSearch,/if\(!outline&&outlineEnabled\)\{\s*outlineEpoch\+\+;/);
-assert.match(html,/@media\(prefers-reduced-motion:reduce\)/);
-console.log('Tap-to-search checks passed: one result per active tap, stop stale selections, preserve full-photo search and reduced motion.');
+// Keep the comparison implementation intact; remove only automatic segmentation of input.
+assert.match(photoSearch,/originalScore\*0\.55\+bestCropScore\*0\.30\+secondCropScore\*0\.15/);
+assert.match(html,/Xenova\/clip-vit-base-patch32/);
+assert.doesNotMatch(html,/photo-outline|photoOutline|selectOutline|mediapipe/i);
+assert.match(html,/search.addEventListener\('click',\(\)=>\{void runPhotoSearch\(\);\}\);/);
+assert.match(html,/takePhoto.addEventListener\('click',\(\)=>\{void captureCameraFrame\(\);\}\);/);
+assert.match(html,/cameraStage.addEventListener\('click',requestCameraFocus\);/);
+assert.match(html,/<button type="button" id="takePhoto">撮影する<\/button>/);
+assert.match(html,/photoFocusToggle\.hidden=mode==='barcode'/);
 
 const products=JSON.parse(fs.readFileSync(new URL('../catalog.json',import.meta.url),'utf8')).products;
 const displayImage=vm.runInContext(section('const verifiedResultImages=','function getCodeStatus(p){')+';resultProductImage',vm.createContext({getProductCode:p=>p.itemCode||''}));
@@ -133,27 +118,26 @@ const rectFrame={width:320,height:320,left:20,top:190,right:340,bottom:510};
 const captureEvents=[];
 let encode;
 const mockCanvas={getContext:()=>({drawImage:(...args)=>captureEvents.push(args)}),toBlob:f=>{encode=f}};
+const cameraVideo={videoWidth:1920,videoHeight:1080,readyState:3};
 const mockContext=vm.createContext({
-  cameraStream:{},cameraMode:'product',pendingCapture:null,imageSearchBusy:false,
-  cameraGuide:{classList:{contains:()=>true}},cameraVideo:{videoWidth:1920,videoHeight:1080,readyState:3},
+  cameraStream:{},cameraMode:'product',pendingCapture:null,imageSearchBusy:false,takePhoto:{addEventListener(){}},
+  cameraGuide:{classList:{contains:()=>true}},cameraVideo,
   cameraStage:{getBoundingClientRect:()=>rectStage,querySelector:()=>({getBoundingClientRect:()=>rectFrame})},
   cameraFocusHelp:{textContent:''},cameraCanvas:mockCanvas,
   stopCamera:async()=>{mockContext.pendingCapture=null;mockContext.cameraStream=null;},File,
-  handlePhotoFile:(file,message,mode,selection)=>captureEvents.push({file,mode,selection}),
+  handlePhotoFile:(file,message,mode)=>captureEvents.push({file,mode}),
 });
-const capture=vm.runInContext(section('async function captureCameraFrame(', 'if(libraryPick)')+';captureCameraFrame',mockContext);
-await capture({x:1,y:100});
-assert.equal(captureEvents.length,0,'ignore outside the frame');
-const take=capture({x:100,y:430});
-await capture({x:200,y:300});
-assert.equal(captureEvents.length,1,'serialize taps while encoding');
+const capture=vm.runInContext(section("takePhoto.addEventListener('click'", 'if(libraryPick)')+';captureCameraFrame',mockContext);
+const take=capture();
+await capture();
+assert.equal(captureEvents.length,1,'serialize clicks while encoding');
+assert.deepEqual(captureEvents[0].slice(1),[614,194,691,691,0,0,691,691]);
 encode(new Blob(['jpeg']));
 await take;
-const chosen=captureEvents[1];
-assert.equal(chosen.mode,'product');
-assert.ok(Math.abs(chosen.selection.x-.25)<.002 && Math.abs(chosen.selection.y-.75)<.002);
+assert.equal(captureEvents[1].file.name,'product-photo.jpg');
+assert.equal(captureEvents[1].mode,'product');
 mockContext.cameraStream={};
-const cancel=capture({x:100,y:430});
+const cancel=capture();
 await mockContext.stopCamera();
 encode(new Blob(['jpeg']));
 await cancel;
@@ -164,8 +148,5 @@ const barcodeCapture=capture();
 encode(new Blob(['jpeg']));
 await barcodeCapture;
 assert.equal(captureEvents[4].file.name,'barcode-photo.jpg');
-assert.equal(captureEvents[4].selection,null);
-assert.match(html,/id="takePhoto" hidden/);
-assert.match(html,/takePhoto\.hidden=!barcode/);
-assert.match(html,/f===selectedPhotoFile[\s\S]{0,110}selectOutline\(selection.x,selection.y\)/);
-console.log('Live camera and result image checks passed: in-frame coordinates, no double capture, close guard, barcode isolation, exact image matches and unchanged model input.');
+assert.equal(captureEvents[4].mode,'barcode');
+console.log('White-frame camera and result image checks passed: explicit shoot/search, fixed frame pixels, no double capture, close guard, barcode isolation, exact image matches and unchanged comparison weights.');
