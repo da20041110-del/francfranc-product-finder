@@ -73,3 +73,42 @@ assert.equal(priceLabel({price:'3980'}),'価格：3,980円');
 assert.equal(priceLabel(historical),'過去の参考価格：未取得');
 assert.match(matchLabel(historical),/以前に公式ページで照合済みの品番と一致/);
 assert.equal(matchLabel({}),'公式ページの品番と一致');
+
+// Focus geometry is applied to native photo pixels, never the letterboxed preview.
+const focusRect=vm.runInContext(section('function focusCropRect(', 'function displayedPhotoRect()')+';focusCropRect',ctx);
+const rect=(...args)=>({...focusRect(...args)});
+assert.deepEqual(rect(960,720,.73,.66,.55),{left:503,top:277,side:396});
+assert.deepEqual(rect(720,960,0,0,.50),{left:0,top:0,side:360});
+assert.deepEqual(rect(720,960,1,1,.50),{left:360,top:600,side:360});
+assert.deepEqual(rect(640,400,.5,.5,1),{left:120,top:0,side:400});
+assert.deepEqual(rect(1,1,.5,.5,.25),{left:0,top:0,side:1});
+const photoSearch=section('async function runPhotoSearch(outline=null){','const jan=');
+assert.ok(photoSearch.indexOf('detectEan13FromPhoto(barcodePhoto)')<photoSearch.indexOf('await focusedSearchPhoto(focus)'));
+assert.match(photoSearch,/const searchPhoto=outline\?await outlineBlob\(outline\):focus\?await focusedSearchPhoto\(focus\):photoFile/);
+assert.match(photoSearch,/createCropDataUrls\(searchPhoto\)/);
+console.log('Photo focus checks passed: original-pixel geometry, edge bounds, barcode precedence and unmodified default source.');
+
+const {readTapMask}=await import('../photo-outline.mjs');
+const mask=Uint8Array.from([
+  0,0,0,0,0,0,
+  0,1,1,0,1,0,
+  0,1,1,0,1,0,
+  0,0,0,0,0,0
+]);
+const s=readTapMask(mask,6,4,.2,.3);
+assert.deepEqual([s.left,s.top,s.right,s.bottom],[1,1,3,3]);
+assert.equal(s.keep[10],0,'do not include separate foreground objects');
+assert.equal(readTapMask(mask,6,4,.5,.5),null,'do not infer a selection from background');
+assert.equal(readTapMask(mask,6,4,NaN,.5),null);
+assert.equal(readTapMask(mask,5,4,.2,.3),null);
+assert.equal(readTapMask(new Uint8Array(24).fill(1),6,4,.2,.3),null,'reject whole photo mask');
+assert.ok(photoSearch.indexOf('detectEan13FromPhoto(barcodePhoto)')<photoSearch.indexOf('await outlineBlob(outline)'),'barcode priority uses original photo');
+console.log('Outline mask checks passed: tap ownership, disconnected region rejection, malformed or broad mask rejection, and original-image POS precedence.');
+
+const autoOutline=section('async function selectOutline(x,y){','function outlineBlob(crop){');
+assert.match(autoOutline,/if\(run!==outlineEpoch\|\|!outlineEnabled\|\|imageSearchBusy\)return;/);
+assert.match(autoOutline,/if\(!pick\)[\s\S]+?return;/);
+assert.equal([...autoOutline.matchAll(/await runPhotoSearch\(pick.cropped\)/g)].length,1);
+assert.match(photoSearch,/if\(!outline&&outlineEnabled\)\{\s*outlineEpoch\+\+;/);
+assert.match(html,/@media\(prefers-reduced-motion:reduce\)/);
+console.log('Tap-to-search checks passed: one result per active tap, stop stale selections, preserve full-photo search and reduced motion.');
