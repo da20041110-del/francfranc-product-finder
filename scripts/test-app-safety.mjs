@@ -84,6 +84,23 @@ assert.deepEqual(rect(640,400,.5,.5,1),{left:120,top:0,side:400});
 assert.deepEqual(rect(1,1,.5,.5,.25),{left:0,top:0,side:1});
 const photoSearch=section("search.addEventListener('click',async()=>{",'const jan=');
 assert.ok(photoSearch.indexOf('detectEan13FromPhoto(barcodePhoto)')<photoSearch.indexOf('await focusedSearchPhoto(focus)'));
-assert.match(photoSearch,/const searchPhoto=focus\?await focusedSearchPhoto\(focus\):photoFile/);
+assert.match(photoSearch,/const searchPhoto=outline\?await outlineBlob\(outline\):focus\?await focusedSearchPhoto\(focus\):photoFile/);
 assert.match(photoSearch,/createCropDataUrls\(searchPhoto\)/);
 console.log('Photo focus checks passed: original-pixel geometry, edge bounds, barcode precedence and unmodified default source.');
+
+const {readTapMask}=await import('../photo-outline.mjs');
+const mask=Uint8Array.from([
+  0,0,0,0,0,0,
+  0,1,1,0,1,0,
+  0,1,1,0,1,0,
+  0,0,0,0,0,0
+]);
+const s=readTapMask(mask,6,4,.2,.3);
+assert.deepEqual([s.left,s.top,s.right,s.bottom],[1,1,3,3]);
+assert.equal(s.keep[10],0,'do not include separate foreground objects');
+assert.equal(readTapMask(mask,6,4,.5,.5),null,'do not infer a selection from background');
+assert.equal(readTapMask(mask,6,4,NaN,.5),null);
+assert.equal(readTapMask(mask,5,4,.2,.3),null);
+assert.equal(readTapMask(new Uint8Array(24).fill(1),6,4,.2,.3),null,'reject whole photo mask');
+assert.ok(photoSearch.indexOf('detectEan13FromPhoto(barcodePhoto)')<photoSearch.indexOf('await outlineBlob(outline)'),'barcode priority uses original photo');
+console.log('Outline mask checks passed: tap ownership, disconnected region rejection, malformed or broad mask rejection, and original-image POS precedence.');
