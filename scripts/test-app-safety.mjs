@@ -73,3 +73,17 @@ assert.equal(priceLabel({price:'3980'}),'価格：3,980円');
 assert.equal(priceLabel(historical),'過去の参考価格：未取得');
 assert.match(matchLabel(historical),/以前に公式ページで照合済みの品番と一致/);
 assert.equal(matchLabel({}),'公式ページの品番と一致');
+
+// Focus geometry is applied to native photo pixels, never the letterboxed preview.
+const focusRect=vm.runInContext(section('function focusCropRect(', 'function displayedPhotoRect()')+';focusCropRect',ctx);
+const rect=(...args)=>({...focusRect(...args)});
+assert.deepEqual(rect(960,720,.73,.66,.55),{left:503,top:277,side:396});
+assert.deepEqual(rect(720,960,0,0,.50),{left:0,top:0,side:360});
+assert.deepEqual(rect(720,960,1,1,.50),{left:360,top:600,side:360});
+assert.deepEqual(rect(640,400,.5,.5,1),{left:120,top:0,side:400});
+assert.deepEqual(rect(1,1,.5,.5,.25),{left:0,top:0,side:1});
+const photoSearch=section("search.addEventListener('click',async()=>{",'const jan=');
+assert.ok(photoSearch.indexOf('detectEan13FromPhoto(barcodePhoto)')<photoSearch.indexOf('await focusedSearchPhoto(focus)'));
+assert.match(photoSearch,/const searchPhoto=focus\?await focusedSearchPhoto\(focus\):photoFile/);
+assert.match(photoSearch,/createCropDataUrls\(searchPhoto\)/);
+console.log('Photo focus checks passed: original-pixel geometry, edge bounds, barcode precedence and unmodified default source.');
