@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 
 const schemaFields=['model','dimension','quantization'];
 const validCode=s=>typeof s==='string' && /^\d{13}$/.test(s) &&
@@ -47,6 +48,8 @@ export function stage(base,baseVectors,next,nextVectors,baseCommit){
   }
   return {type:'verified-additions-for-review',baseCommit,baseGeneratedAt:base.generatedAt,sourceGeneratedAt:next.generatedAt,fetchFailed:next.fetchFailed??null,products,imageFeatures:{model:baseVectors.model,dimension:baseVectors.dimension,quantization:baseVectors.quantization,features}};
 }
+if(import.meta.url===pathToFileURL(process.argv[1]||'').href) runCli();
+function runCli(){
 if(process.argv.includes('--self-test')){
   const since='2026-12-14T09:05:56Z',until='2026-12-19T00:00:00Z';
   const itemCode='1108040024938';
@@ -75,4 +78,5 @@ if(process.argv.includes('--self-test')){
   if(count)fs.writeFileSync(process.argv[3]||'verified-catalog-additions.json',JSON.stringify(bundle));
   if(process.env.GITHUB_OUTPUT)fs.appendFileSync(process.env.GITHUB_OUTPUT,'count='+count+'\n');
   console.log('Verified new products retained for review: '+count);
+}
 }
