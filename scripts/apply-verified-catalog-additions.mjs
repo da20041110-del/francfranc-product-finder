@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { isDeepStrictEqual } from 'node:util';
 import fs from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { stage } from './stage-verified-catalog-additions.mjs';
@@ -51,6 +52,8 @@ function checkBase(bundle,baseRef){
   return [readGit(ref,DATA[0]),readGit(ref,DATA[1])];
 }
 
+if(import.meta.url===pathToFileURL(process.argv[1]||'').href) run();
+function run(){
 if(process.argv.includes('--self-test')){
   const generatedAt='2026-12-14T09:05:56Z', sourceGeneratedAt='2026-12-20T00:00:00Z';
   const old={itemCode:'1111030096303',title:'Keep',price:'4980',image:'prior.jpg',listingStatus:'previously_verified',checkedAt:generatedAt};
@@ -93,4 +96,6 @@ if(process.argv.includes('--self-test')){
     assert.deepEqual(json(path.join(dir,DATA[1])),next.vectors);
   }
   console.log('Verified data-only patch: '+bundle.products.length+' additions; existing rows and full generation date unchanged.');
+}
+
 }

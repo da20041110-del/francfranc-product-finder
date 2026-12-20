@@ -1,0 +1,122 @@
+name: Update Francfranc catalog in small batches
+on:
+  schedule:
+    - cron: '23 18 * * *' # 03:23 JST, same slot; no additional product crawl
+  pull_request:
+    paths:
+      - 'scripts/*catalog-incremental*.mjs'
+      - 'scripts/build-catalog.mjs'
+      - 'scripts/apply-verified-catalog-additions.mjs'
+      - 'scripts/stage-verified-catalog-additions.mjs'
+      - 'scripts/storage-size-core.mjs'
+      - '.github/workflows/refresh-*catalog*.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/test-catalog-incremental.mjs
+      - run: node scripts/build-catalog.mjs --self-test
+      - run: node scripts/test-storage-size-core.mjs
+      - run: node scripts/test-app-safety.mjs
+      - run: node scripts/check-catalog-publish.mjs --self-test
+      - run: node scripts/apply-verified-catalog-additions.mjs --self-test
+      - run: node scripts/stage-verified-catalog-additions.mjs --self-test
+  collect:
+    if: github.event_name == 'schedule' && github.ref == 'refs/heads/main'
+    needs: verify
+    concurrency:
+      group: refresh-francfranc-catalog
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock @xenova/transformers@2.17.2
+      - run: node scripts/run-catalog-incremental.mjs collect "$GITHUB_SHA" "$RUNNER_TEMP/catalog-proof.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: incremental-catalog-proof
+          path: ${{ runner.temp }}/catalog-proof.json
+          if-no-files-found: error
+          retention-days: 7
+  publish:
+    if: github.event_name == 'schedule' && github.ref == 'refs/heads/main'
+    needs: collect
+    concurrency:
+      group: refresh-francfranc-catalog
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: incremental-catalog-proof
+          path: ${{ runner.temp }}
+      - name: Verify and commit exact approved changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          node scripts/run-catalog-incremental.mjs apply "$GITHUB_SHA" "$RUNNER_TEMP/catalog-proof.json"
+          for f in catalog.json image-features.json data/catalog-refresh-progress.json data/verified-size-observations.json; do
+            if [ -f "$f" ]; then git add -- "$f"; fi
+          done
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Apply verified catalog batch and save progress"
+          git push origin HEAD:main
+      - name: Verify and, if needed, request GitHub Pages build
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          root="https://da20041110-del.github.io/francfranc-product-finder"
+          nonce="$GITHUB_RUN_ID"
+          matches() {
+            for f in catalog.json image-features.json data/verified-size-observations.json; do
+              if [ ! -f "$f" ]; then continue; fi
+              target="$RUNNER_TEMP/verify-$(basename "$f")"
+              curl --fail --silent --show-error --max-time 25 "$root/$f?batch=$nonce" -o "$target" &&
+                cmp -s "$f" "$target" || return 1
+            done
+          }
+          if matches; then echo "Published catalog and image features match."; exit 0; fi
+          # GITHUB_TOKEN pushes alone do not trigger a branch-source Pages build.
+          status="$(curl --silent --show-error --max-time 25 -X POST -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" -o "$RUNNER_TEMP/pages-build.json" -w '%{http_code}' \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/pages/builds")"
+          case "$status" in
+            201|202) echo "Pages build requested." ;;
+            *) echo "::error::Pages build request returned HTTP $status; new data is not reported as published."; exit 1 ;;
+          esac
+          for i in $(seq 1 16); do
+            sleep 15
+            nonce="$GITHUB_RUN_ID-$i"
+            if matches; then echo "Published catalog and image features match."; exit 0; fi
+          done
+          echo "::error::GitHub Pages has not yet served both verified files."
+          exit 1
