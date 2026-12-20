@@ -1,13 +1,7 @@
 name: Build official product catalog (test)
 
 on:
-  # This is a diagnostic workflow only. The separate refresh workflow owns the daily full update.
-  push:
-    paths:
-      - 'scripts/build-catalog.mjs'
-      - 'index.html'
-      - 'status-check.html'
-      - '.github/workflows/build-catalog-test.yml'
+  # Live diagnostics are deliberate; changed source is tested offline in PR CI.
   workflow_dispatch:
     inputs:
       limit:

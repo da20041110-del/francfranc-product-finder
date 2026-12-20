@@ -12,7 +12,7 @@ const validFeature=(value,dimension)=>typeof value==='string' &&
   Buffer.from(value,'base64').length===dimension &&
   Buffer.from(value,'base64').toString('base64')===value;
 
-function verifiedRecord(p,after,before){
+export function verifiedRecord(p,after,before){
   const pos=p?.itemCode;
   if(!validCode(pos)||p.verifiedCode!==true||p.codeStatus!=='normal'||
      p.itemCodeSource!=='visible_label'||p.imageStatus!=='matched_visible_code'||

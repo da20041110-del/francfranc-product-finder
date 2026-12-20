@@ -10,6 +10,7 @@
  */
 import { readFile, writeFile } from "node:fs/promises";
 import assert from "node:assert/strict";
+import { pathToFileURL } from "node:url";
 import { captureSize } from "./storage-size-core.mjs";
 
 const ORIGIN = "https://francfranc.com";
@@ -248,7 +249,15 @@ function diagnoseCodeMismatch(url, html, product) {
   };
 }
 
-function parseProducts(url, html) {
+// Incremental price publication requires one explicit, exact-POS structured offer.
+export function exactOfferPrice(html, product) {
+  const nodes=getJsonLdProducts(html);
+  if(nodes.length!==1||String(nodes[0].sku||"")!==product.itemCode)return false;
+  const offer=Array.isArray(nodes[0].offers)?nodes[0].offers.length===1?nodes[0].offers[0]:null:nodes[0].offers;
+  if(offer?.url&&offer.url!==product.url)return false;
+  return offer?.priceCurrency==="JPY"&&String(offer.price)===product.price&&/^[1-9]\d{0,6}$/.test(product.price);
+}
+export function parseProducts(url, html) {
   const nodes = getJsonLdProducts(html);
   const visibleCodeCandidates = extractVisibleItemCodes(html);
   const visibleCodeAmbiguous = visibleCodeCandidates.length > 1;
@@ -349,6 +358,9 @@ function orderVariantGroups(groups,verified,history,priority){
   });
 }
 
+if (import.meta.url === pathToFileURL(process.argv[1] || "").href) await run();
+
+export async function run() {
 if (selfTest) {
   const queueFixture=new Map([["old",[]],["new",[]],["verified",[]],["older",[]]]);
   assert.deepEqual(orderVariantGroups(queueFixture,new Set(["verified"]),new Map([["old","2026-12-10T00:00:00Z"],["older","2026-12-09T00:00:00Z"]]),new Set(["old"])).map(([code])=>code),["verified","new","older","old"]);
@@ -513,4 +525,6 @@ if (!urls.length) {
   await writeFile("catalog.json", JSON.stringify(output, null, 2) + "\n", "utf8");
   if(collectSizes)await writeFile("storage-size-observed.tmp.json",JSON.stringify([...observedSizes])+"\n","utf8");
   console.log(`Wrote catalog.json: ${products.length} products from ${selected.length} URLs.`);
+}
+
 }

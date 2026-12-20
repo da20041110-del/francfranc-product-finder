@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { writeFile } from "node:fs/promises";
 import { validPos } from "./storage-size-core.mjs";
 
-// Follow the scheduled entry point, including the pre-publication artifact.
+// Follow the full-audit entry point, including the pre-publication artifact.
 const workflow = await readFile(new URL("../.github/workflows/refresh-current-catalog.yml", import.meta.url), "utf8");
 let cursor = -1;
 for (const step of [
@@ -74,7 +74,7 @@ try {
   };
   global.gc();
   const baseline = process.memoryUsage().heapUsed;
-  await import("./build-catalog.mjs");
+  await (await import("./build-catalog.mjs")).run();
   const read = async file => JSON.parse(await readFile(file, "utf8"));
   const catalog = await read("catalog.json");
   const sizes = new Map(await read("storage-size-observed.tmp.json"));
