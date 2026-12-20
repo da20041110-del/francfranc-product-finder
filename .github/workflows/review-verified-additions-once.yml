@@ -1,0 +1,35 @@
+name: Verify exact catalog addition candidate
+on:
+  push:
+    branches: [review/verified-additions-50541980030-ci]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify the exact candidate against the pinned production baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "5113cf678a4e6324ae950267568e54a1f69a24f9"
+          test "$(git rev-parse 5113cf678a4e6324ae950267568e54a1f69a24f9^)" = "6b9ec7b7324fc6b15f38eea0479074114a02493b"
+          test "$(git diff --name-only 6b9ec7b7324fc6b15f38eea0479074114a02493b 5113cf678a4e6324ae950267568e54a1f69a24f9)" = "$(printf 'catalog.json\nimage-features.json')"
+          curl --fail --silent --show-error --location --max-time 60 -H "Authorization: Bearer $GH_TOKEN" -o "$RUNNER_TEMP/source.zip" https://api.github.com/repos/da20041110-del/francfranc-product-finder/actions/artifacts/17333657207/zip
+          echo "43a9004c0650fd8e9c5a96476335ae6d067ab53c41320b3cb3ee3604706a0224  $RUNNER_TEMP/source.zip" | sha256sum -c
+          unzip -p "$RUNNER_TEMP/source.zip" verified-catalog-additions.json > "$RUNNER_TEMP/source.json"
+          git checkout --detach "5113cf678a4e6324ae950267568e54a1f69a24f9"
+          node scripts/apply-verified-catalog-additions.mjs --verify "$RUNNER_TEMP/source.json" . "6b9ec7b7324fc6b15f38eea0479074114a02493b"
+          node scripts/stage-verified-catalog-additions.mjs --self-test
+          node scripts/apply-verified-catalog-additions.mjs --self-test
+          node scripts/check-catalog-publish.mjs --self-test
+          node scripts/test-app-safety.mjs
