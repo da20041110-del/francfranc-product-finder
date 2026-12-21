@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {collect,buildRelease,emptyState,plan,retryAt,officialResource,PAGE_LIMIT,SITE_REQUEST_LIMIT} from './catalog-incremental-core.mjs';
+import {collect,buildRelease,emptyState,plan,retryAt,officialResource,PAGE_LIMIT,SITE_REQUEST_LIMIT,SITEMAP_MAX} from './catalog-incremental-core.mjs';
 import {exactOfferPrice,parseProducts} from './build-catalog.mjs';
 import {captureSize,evaluate} from './storage-size-core.mjs';
 const base=JSON.parse(await readFile('catalog.json','utf8'));
@@ -91,3 +91,89 @@ assert.equal(stopCalls,1);
 assert.equal(forbidden.report.stop,'HTTP_403');
 assert.deepEqual(forbidden.bundle.products,[]);
 console.log('Incremental coverage: published baseline, exact additions, restricted prices, independent sizes, 429 and 403 stop, Retry-After, zero traffic during cooldown, capped restart, and stale-base rejection.');
+
+const root=site+'/sitemap.xml';
+const branches=Array.from({length:SITEMAP_MAX+3},(_,i)=>site+'/sitemap_products_'+(i+1)+'.xml?from='+i+'&to='+(i+1));
+const makeIndex=urls=>'<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(u=>'<sitemap><loc>'+u.replaceAll('&','&amp;')+'</loc></sitemap>').join('')+'</sitemapindex>';
+const visited=[];
+const largeRequest=async(url,kind)=>{
+ visited.push([url,kind]);time+=5;
+ if(url===root)return {status:200,text:makeIndex([...branches,branches[0],root,site+'/sitemap_collections_1.xml','https://different.example/sitemap.xml'])};
+ if(kind==='sitemap'){
+  assert(branches.includes(url));
+  return {status:200,text:sitemap([order[branches.indexOf(url)]])};
+ }
+ assert.equal(kind,'product');
+ return {status:404};
+};
+time+=day;
+const leg1=await collect({...opt,parse,state:emptyState(),request:largeRequest});
+assert.equal(leg1.report.sitemapReads,12);
+assert.equal(leg1.report.sitemapPending,4);
+assert.equal(leg1.report.stop,'');
+assert.equal(leg1.report.pages,11);
+assert(leg1.report.requests<=SITE_REQUEST_LIMIT);
+assert.equal(leg1.state.listAt,0);
+assert.deepEqual(leg1.state.urls,{});
+assert.deepEqual(leg1.state.sitemapScan.todo,branches.slice(11));
+assert.deepEqual(visited.filter(([,kind])=>kind==='sitemap').map(([url])=>url),[root,...branches.slice(0,11)]);
+// Round-trip through the same production CLI publisher that persists checkpoints.
+const {mkdtemp,writeFile,rm}=await import('node:fs/promises');
+const {tmpdir}=await import('node:os');
+const {join}=await import('node:path');
+const {fileURLToPath}=await import('node:url');
+const {spawnSync}=await import('node:child_process');
+const tmp=await mkdtemp(join(tmpdir(),'francfranc-checkpoint-test-'));
+let recovered;
+try{
+ const {mkdir}=await import('node:fs/promises');
+ await mkdir(join(tmp,'data'));
+ const wall=Date.now();
+ // Rebase fixture proof time to the actual wall clock for the CLI publisher's staleness guard.
+ const publishedBase={...base,generatedAt:new Date(wall-2*day).toISOString(),lastVerifiedAdditionAt:new Date(wall-day).toISOString()};
+ const cliProof={...leg1,sourceGeneratedAt:new Date(wall-1000).toISOString(),bundle:{...leg1.bundle,sourceGeneratedAt:new Date(wall-1000).toISOString()}};
+ await Promise.all([['catalog.json',publishedBase],['image-features.json',features],['proof.json',cliProof]].map(([f,o])=>writeFile(join(tmp,f),JSON.stringify(o))));
+ const cli=spawnSync(process.execPath,[fileURLToPath(new URL('./run-catalog-incremental.mjs',import.meta.url)),'apply',sha,'proof.json'],{cwd:tmp,encoding:'utf8'});
+ assert.equal(cli.status,0,cli.stderr);
+ recovered=JSON.parse(await readFile(join(tmp,'data/catalog-refresh-progress.json'),'utf8'));
+ assert.deepEqual(recovered,leg1.state);
+ assert.equal(await readFile(join(tmp,'catalog.json'),'utf8'),JSON.stringify(publishedBase));
+ assert.equal(await readFile(join(tmp,'image-features.json'),'utf8'),JSON.stringify(features));
+}finally{await rm(tmp,{recursive:true,force:true});}
+visited.length=0;
+time+=day;
+const paused=await collect({...opt,parse,state:recovered,request:async(url,kind)=>{
+ visited.push([url,kind]);
+ return {status:429,retryAfter:'172800'};
+}});
+assert.deepEqual(visited,[[branches[11],'sitemap']]);
+assert.equal(paused.report.stop,'HTTP_429');
+assert.equal(paused.state.listAt,0);
+assert.deepEqual(paused.state.sitemapScan,recovered.sitemapScan);
+assert.equal(paused.state.blockedUntil,time+2*day);
+let zero=0;
+const during=await collect({...opt,parse,state:paused.state,request:async()=>{zero++;throw Error('cooldown');}});
+assert.equal(during.report.stop,'cooldown');
+assert.equal(zero,0);
+const trash=structuredClone(paused.state);
+trash.sitemapScan.todo[0]='https://different.example/sitemap.xml';
+await assert.rejects(()=>collect({...opt,parse,state:trash,request:async()=>{throw Error('invalid checkpoint');}}));
+visited.length=0;
+time=paused.state.blockedUntil+5;
+const leg2=await collect({...opt,parse,state:paused.state,request:largeRequest});
+assert.equal(leg2.report.sitemapReads,4);
+assert.equal(leg2.report.sitemapPending,0);
+assert.equal(leg2.report.sitemapComplete,true);
+assert(leg2.state.listAt>0);
+assert.equal(leg2.state.sitemapScan,undefined);
+assert.deepEqual(visited.filter(([,kind])=>kind==='sitemap').map(([url])=>url),branches.slice(11));
+assert.equal(Object.keys(leg2.state.urls).length,branches.length);
+assert(leg2.report.requests<=SITE_REQUEST_LIMIT);
+const stable=buildRelease(base,features,{rows:[]},leg2,sha,time);
+assert.equal(stable.catalog,base);assert.equal(stable.vectors,features);
+assert.throws(()=>buildRelease(base,features,{rows:[]},{...leg2,report:{...leg2.report,sitemapReads:13}},sha,time));
+const badXml=await collect({...opt,parse,state:emptyState(),request:async()=>({status:200,text:'<html>Temporary page</html>'})});
+assert.equal(badXml.report.stop,'sitemap_invalid');
+assert.equal(badXml.state.listAt,0);
+assert.deepEqual(badXml.state.sitemapScan.todo,[root]);
+console.log('Sitemap coverage: legacy state migration, bounded first batch, production CLI checkpoint, restart at unread shard, HTTP 429 cooldown, invalid input, preserved publication.');

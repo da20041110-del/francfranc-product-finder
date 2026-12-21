@@ -9,7 +9,10 @@ export const PAGE_LIMIT=24;
 export const SITE_REQUEST_LIMIT=64; // sitemap, product, and official images combined
 const DAY=86400000;
 const LIST_AGE=7*DAY;
-const SITEMAP_MAX=12;
+export const SITEMAP_MAX=12; // official sitemap requests per scheduled run
+const MAX_SITEMAP_NODES=256;
+const MAX_PRODUCT_URLS=15000;
+const SITEMAP_ROOT=ORIGIN+'/sitemap.xml';
 const iso=t=>new Date(t).toISOString();
 export const emptyState=()=>({version:1,blockedUntil:0,listAt:0,urls:{},seen:{},pending:{}});
 export function retryAt(header,now){
@@ -37,11 +40,23 @@ export function sitemapEntries(xml,kind){
     return [[url,Number.isFinite(stamp)&&stamp>0?stamp:0]];
   });
 }
+function validateProductTimes(obj){
+  assert(obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length<=MAX_PRODUCT_URLS);
+  for(const [url,v] of Object.entries(obj))assert(officialResource(url,'product')&&Number.isSafeInteger(v)&&v>=0);
+}
+function productSitemap(url){
+  return officialResource(url,'sitemap')&&!/\/sitemap_(?:pages|blogs|collections)(?:[_\d.]|$)/i.test(new URL(url).pathname);
+}
 export function validateState(s){
   assert(s?.version===1&&Number.isSafeInteger(s.blockedUntil)&&s.blockedUntil>=0&&Number.isSafeInteger(s.listAt)&&s.listAt>=0);
-  for(const obj of [s.urls,s.seen,s.pending]){
-    assert(obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length<=15000);
-    for(const [url,v] of Object.entries(obj))assert(officialResource(url,'product')&&Number.isSafeInteger(v)&&v>=0);
+  for(const obj of [s.urls,s.seen,s.pending])validateProductTimes(obj);
+  if(s.sitemapScan!==undefined){
+    const x=s.sitemapScan;
+    assert(x&&Array.isArray(x.todo)&&x.todo.length>0&&Array.isArray(x.visited));
+    assert(x.todo.length+x.visited.length<=MAX_SITEMAP_NODES);
+    const all=[...x.todo,...x.visited];
+    assert(all.includes(SITEMAP_ROOT)&&new Set(all).size===all.length&&all.every(productSitemap));
+    validateProductTimes(x.urls);
   }
   return s;
 }
@@ -59,7 +74,7 @@ export function plan(state,known,limit=PAGE_LIMIT,now=Date.now(),baseline=0){
 export async function collect({state,base,features,baseCommit,request,parse,priceEvidence=()=>false,size,extract,now=Date.now}){
   const start=now();
   state=structuredClone(validateState(state));
-  const report={pages:0,requests:0,stop:'',deferredImages:0};
+  const report={pages:0,requests:0,stop:'',deferredImages:0,sitemapReads:0,sitemapPending:0,sitemapComplete:false};
   const sizeRows=new Map(),candidates=[],addFeatures={},seenNewCodes=new Set(),usedImages=new Set(Object.keys(features.features));
   const prices=[];
   const byCode=new Map(base.products.map(p=>[p.itemCode,p]));
@@ -81,27 +96,53 @@ export async function collect({state,base,features,baseCommit,request,parse,pric
     return r;
   }
   if(state.blockedUntil>start)stop('cooldown');
-  if(!report.stop&&(!state.listAt||start-state.listAt>=LIST_AGE)){
-    const map=new Map(),todo=[ORIGIN+'/sitemap.xml'],visited=new Set();
-    while(todo.length&&!report.stop){
-      const url=todo.shift();
-      if(visited.has(url))continue;
-      if(visited.size>=SITEMAP_MAX){stop('sitemap_budget');break;}
-      visited.add(url);
+  if(!report.stop&&(state.sitemapScan||!state.listAt||start-state.listAt>=LIST_AGE)){
+    const checkpoint=state.sitemapScan??={todo:[SITEMAP_ROOT],visited:[],urls:{}};
+    const found=new Map(Object.entries(checkpoint.urls));
+    const seenNodes=new Set([...checkpoint.visited,...checkpoint.todo]);
+    while(checkpoint.todo.length&&!report.stop&&report.sitemapReads<SITEMAP_MAX){
+      const url=checkpoint.todo[0];
+      report.sitemapReads++;
       const r=await get(url,'sitemap');
       if(!r||r.missing||typeof r.text!=='string'){stop(report.stop||'sitemap_unavailable');break;}
-      for(const [product,lastmod] of sitemapEntries(r.text,'products'))
-        map.set(product,Math.max(map.get(product)||0,Math.min(lastmod,start)));
-      for(const [entry] of sitemapEntries(r.text,'index'))
-        if(!visited.has(entry)&&!todo.includes(entry)&&!/\/sitemap_(?:pages|blogs|collections)(?:[_\d.]|$)/i.test(new URL(entry).pathname))todo.push(entry);
+      const xml=r.text;
+      // A login/error response with status 200 must not become a completed list.
+      if(!/<(sitemapindex|urlset)(?:\s[^>]*)?>[\s\S]*<\/\1>\s*$/i.test(xml)){
+        stop('sitemap_invalid');break;
+      }
+      const children=[...new Set(sitemapEntries(xml,'index').map(([entry])=>entry))]
+        .filter(entry=>productSitemap(entry)&&!seenNodes.has(entry));
+      const entries=sitemapEntries(xml,'products');
+      const newProducts=new Set(entries.map(([product])=>product).filter(product=>!found.has(product)));
+      if(seenNodes.size+children.length>MAX_SITEMAP_NODES||found.size+newProducts.size>MAX_PRODUCT_URLS){
+        stop('sitemap_too_large');break;
+      }
+      for(const [product,lastmod] of entries)found.set(product,Math.max(found.get(product)||0,Math.min(lastmod,start)));
+      for(const entry of children)seenNodes.add(entry);
+      checkpoint.visited.push(checkpoint.todo.shift());
+      checkpoint.todo.push(...children);
     }
-    if(!report.stop&&map.size){
-      state.urls=Object.fromEntries(map);state.listAt=start;
-      state.seen=Object.fromEntries(Object.entries(state.seen).filter(([u])=>map.has(u)));
-      state.pending=Object.fromEntries(Object.entries(state.pending).filter(([u])=>map.has(u)));
-    }else if(!report.stop)stop('empty_sitemap');
+    checkpoint.urls=Object.fromEntries(found);
+    if(!report.stop&&!checkpoint.todo.length){
+      delete state.sitemapScan;
+      if(!found.size)stop('empty_sitemap');
+      else {
+        state.urls=checkpoint.urls;
+        state.listAt=start;
+        state.seen=Object.fromEntries(Object.entries(state.seen).filter(([u])=>found.has(u)));
+        state.pending=Object.fromEntries(Object.entries(state.pending).filter(([u])=>found.has(u)));
+        report.sitemapComplete=true;
+      }
+    }
   }
-  for(const url of report.stop?[]:plan(state,known,PAGE_LIMIT,start,Date.parse(base.generatedAt))){
+  report.sitemapPending=state.sitemapScan?.todo.length??0;
+  // Partial discovery is never treated as a completed list. Every candidate selected
+  // from it must still pass the same live POS, image, price and size checks.
+  const partial=state.sitemapScan?.urls??{};
+  const scanUrls={...state.urls};
+  for(const [url,t] of Object.entries(partial))scanUrls[url]=Math.max(scanUrls[url]||0,t);
+  const scanPlan={...state,urls:scanUrls};
+  for(const url of report.stop?[]:plan(scanPlan,known,PAGE_LIMIT,start,Date.parse(base.generatedAt))){
     const r=await get(url,'product');
     report.pages++;
     if(!r)break;
@@ -130,6 +171,11 @@ export async function collect({state,base,features,baseCommit,request,parse,pric
     }
     state.seen[url]=now();
   }
+  if(Object.keys(state.seen).length>MAX_PRODUCT_URLS)
+    state.seen=Object.fromEntries(Object.entries(state.seen).sort((a,b)=>b[1]-a[1]).slice(0,MAX_PRODUCT_URLS));
+  if(Object.keys(state.pending).length>MAX_PRODUCT_URLS)
+    state.pending=Object.fromEntries(Object.entries(state.pending).sort((a,b)=>a[1]-b[1]).slice(0,MAX_PRODUCT_URLS));
+  validateState(state);
   const end=now();
   if(state.blockedUntil<=end)state.blockedUntil=0;
   const sourceGeneratedAt=iso(end), raw={products:candidates,generatedAt:sourceGeneratedAt,fetchFailed:0};
@@ -151,6 +197,10 @@ export function buildRelease(base,features,sizes,proof,sha,now=Date.now()){
   validateState(proof.state);
   assert(Number.isSafeInteger(proof.report?.requests)&&proof.report.requests>=0&&proof.report.requests<=SITE_REQUEST_LIMIT);
   assert(Number.isSafeInteger(proof.report?.pages)&&proof.report.pages>=0&&proof.report.pages<=PAGE_LIMIT);
+  const {sitemapReads,sitemapPending,sitemapComplete}=proof.report;
+  assert(Number.isSafeInteger(sitemapReads)&&sitemapReads>=0&&sitemapReads<=SITEMAP_MAX&&sitemapReads<=proof.report.requests);
+  assert(sitemapPending===(proof.state.sitemapScan?.todo.length??0)&&typeof sitemapComplete==='boolean');
+  assert(!sitemapComplete||(sitemapReads>0&&!sitemapPending&&proof.state.listAt>0));
   let next=proof.bundle.products.length?apply(base,features,proof.bundle):{catalog:base,vectors:features};
   const exactPrices=new Map();
   const baseline=new Map(base.products.map(p=>[p.itemCode,p]));
