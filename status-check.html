@@ -5,12 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>商品検索 状態確認</title>
+<link rel="icon" type="image/png" href="./status-icon-192.png">
+<link rel="apple-touch-icon" sizes="192x192" href="./status-icon-192.png">
+<link rel="manifest" href="./status-check.webmanifest">
+<meta name="apple-mobile-web-app-title" content="状態確認">
+<meta name="theme-color" content="#f7f6f4">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f7f6f4;color:#333;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans JP",Arial,sans-serif}header{background:#fff;padding:22px 16px;text-align:center;border-bottom:1px solid #e5e0dc}h1{font-size:20px;margin:0}main{max-width:640px;margin:24px auto;padding:0 16px 32px}.intro{font-size:14px;color:#666;line-height:1.7}.panel{background:#fff;border:1px solid #e7e1dc;border-radius:14px;padding:18px;margin:14px 0}.panel h2{font-size:16px;margin:0 0 14px}.item{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #eee}.item:last-child{border-bottom:0}.key{color:#666;font-size:14px}.value{min-width:0;text-align:right;font-weight:600;overflow-wrap:anywhere}.status{display:inline-block;border-radius:20px;padding:4px 10px;background:#eee;font-size:13px}.ok{background:#e7f4e8;color:#226b30}.warn{background:#fff1d6;color:#805500}.error{background:#fde8e7;color:#9b2420}button,a.button{display:block;width:100%;border:0;border-radius:10px;background:#333;color:white;text-align:center;padding:14px;font-size:15px;text-decoration:none;margin-top:12px;cursor:pointer}.secondary{background:#eee!important;color:#333!important}details{margin-top:12px}summary{cursor:pointer;font-size:14px;color:#665447;padding:12px 0;font-weight:600}button:disabled{opacity:.6;cursor:wait}.item .key{min-width:0;flex:1}.value{max-width:58%}small{color:#777;line-height:1.7;display:block;margin-top:12px}footer{text-align:center;color:#888;font-size:12px;margin-top:20px}
+*{box-sizing:border-box}body{margin:0;background:#f7f6f4;color:#333;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans JP",Arial,sans-serif}header{background:#fff;padding:22px 16px;text-align:center;border-bottom:1px solid #e5e0dc}header{display:flex;align-items:center;justify-content:center;gap:12px}.brand-icon{border-radius:12px}h1{font-size:20px;margin:0}main{max-width:640px;margin:24px auto;padding:0 16px 32px}.intro{font-size:14px;color:#666;line-height:1.7}.panel{background:#fff;border:1px solid #e7e1dc;border-radius:14px;padding:18px;margin:14px 0}.panel h2{font-size:16px;margin:0 0 14px}.item{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #eee}.item:last-child{border-bottom:0}.key{color:#666;font-size:14px}.value{min-width:0;text-align:right;font-weight:600;overflow-wrap:anywhere}.status{display:inline-block;border-radius:20px;padding:4px 10px;background:#eee;font-size:13px}.ok{background:#e7f4e8;color:#226b30}.warn{background:#fff1d6;color:#805500}.error{background:#fde8e7;color:#9b2420}button,a.button{display:block;width:100%;border:0;border-radius:10px;background:#333;color:white;text-align:center;padding:14px;font-size:15px;text-decoration:none;margin-top:12px;cursor:pointer}.secondary{background:#eee!important;color:#333!important}details{margin-top:12px}summary{cursor:pointer;font-size:14px;color:#665447;padding:12px 0;font-weight:600}button:disabled{opacity:.6;cursor:wait}.item .key{min-width:0;flex:1}.value{max-width:58%}small{color:#777;line-height:1.7;display:block;margin-top:12px}footer{text-align:center;color:#888;font-size:12px;margin-top:20px}
 </style>
 </head>
 <body>
-<header><h1>商品検索 状態確認</h1></header>
+<header><img class="brand-icon" src="./status-icon-192.png" width="46" height="46" alt=""><h1>商品検索 状態確認</h1></header>
 <main>
 <p class="intro">商品検索アプリの公開カタログと事前解析データを読み取り専用で確認します。このページから更新や設定変更はできません。</p>
 <section class="panel">
@@ -53,12 +58,29 @@
 <small>新商品や価格差分がなければこれらの日付は変わりません。</small>
 </section>
 <section class="panel">
-<h2>サイズデータ（分割取得分）</h2>
+<h2>サイズデータの取得状況</h2>
+<div class="item"><span class="key">全体の集計状態</span><span class="value"><span id="coverageState" class="status">確認中</span></span></div>
+<div class="item"><span class="key">既存サイズデータの基準日</span><span class="value"><span id="baselineDate">確認中</span></span></div>
+<div class="item"><span class="key">サイズ情報確認済み（重複除く）</span><span class="value"><span id="totalObserved">確認中</span></span></div>
+<div class="item"><span class="key">容量計算可能（重複除く）</span><span class="value"><span id="totalCalculable">確認中</span></span></div>
+<div class="item"><span class="key">サイズ確認済み・容量未計算</span><span class="value"><span id="totalUnmeasured">確認中</span></span></div>
+<div class="item"><span class="key">公開商品のうち容量計算可能</span><span class="value"><span id="liveCalculable">確認中</span></span></div>
+<div class="item"><span class="key">公開商品のうち容量未計算</span><span class="value"><span id="liveUnmeasured">確認中</span></span></div>
+<small>12/20の確認済みデータと、その後の分割取得を品番で重複排除して集計します。現行カタログに含まれない品番も取得実績には含まれるため、公開商品内の件数を別に表示します。</small>
+<details><summary>分割取得分の内訳</summary>
 <div class="item"><span class="key">読み込み状態</span><span class="value"><span id="sizeState" class="status">確認中</span></span></div>
 <div class="item"><span class="key">最終保存日時</span><span class="value"><span id="sizeDate">確認中</span></span></div>
 <div class="item"><span class="key">公式情報を保存した商品数</span><span class="value"><span id="sizeCount">確認中</span></span></div>
 <div class="item"><span class="key">収納容量を計算できる商品数</span><span class="value"><span id="volumeCount">確認中</span></span></div>
-<small>分割更新で保存したサイズの累計です。以前の全件取得分とは別で、棚下在庫管理への反映状況ではありません。収納容量には外寸からの推定も含みます。</small>
+<small>分割更新で保存したサイズの累計です。収納容量には外寸からの推定も含みます。棚下在庫管理への反映状況ではありません。</small></details>
+</section>
+<section class="panel">
+<h2>棚下在庫のバックアップ</h2>
+<div class="item"><span class="key">最新の確認結果</span><span class="value"><span id="backupState" class="status">確認中</span></span></div>
+<div class="item"><span class="key">暗号化バックアップの最終成功</span><span class="value"><span id="backupLast">確認中</span></span></div>
+<div class="item"><span class="key">状態を最終確認した日時</span><span class="value"><span id="backupChecked">確認中</span></span></div>
+<div class="item"><span class="key">次の定期実行予定</span><span class="value"><span id="backupNext">確認中</span></span></div>
+<small>毎日午前3:00（日本時間）に実行予定。実際の実行やこのページへの反映は遅れる場合があります。これは確認時点の状態であり、リアルタイムではありません。バックアップ内容や保存先は表示しません。</small>
 </section>
 <section class="panel">
 <h2>事前解析データ</h2>
@@ -96,6 +118,51 @@ const fetchData=async(path)=>{
 const progressIds=['pageCheckedAt','seenCount','discoveredCount','discoveryState','pendingCount','blockedUntil'];
 const sizeIds=['sizeDate','sizeCount','volumeCount'];
 const deltaIds=['additionDate','additionCount','priceDate','priceCount'];
+const coverageIds=['baselineDate','totalObserved','totalCalculable','totalUnmeasured','liveCalculable','liveUnmeasured'];
+const backupIds=['backupLast','backupChecked','backupNext'];
+let sizeSnapshot=null,baseSnapshot=null;
+const validPos=v=>typeof v==='string'&&/^\d{13}$/.test(v);
+async function checkBaseline(){
+  try{
+    const b=await fetchData('./data/size-coverage-baseline.json');
+    if(b.version!==1||!Array.isArray(b.observed)||!Array.isArray(b.calculable)||!b.observed.every(validPos)||!b.calculable.every(validPos))throw Error('invalid baseline');
+    const observed=new Set(b.observed),calc=new Set(b.calculable);
+    if(observed.size!==b.observed.length||calc.size!==b.calculable.length||[...calc].some(p=>!observed.has(p)))throw Error('invalid baseline');
+    baseSnapshot=b;
+  }catch(e){baseSnapshot=null;}
+}
+function showCoverage(catalog){
+  if(!baseSnapshot||!sizeSnapshot){setState('coverageState','全体集計を確認できません','warn');coverageIds.forEach(id=>put(id,'取得できません'));return;}
+  const seen=new Set(baseSnapshot.observed),calc=new Set(baseSnapshot.calculable);
+  for(const r of sizeSnapshot.rows){seen.add(r.pos);if(typeof r.storageVolumeLiters==='number'&&Number.isFinite(r.storageVolumeLiters)&&r.storageVolumeLiters>0)calc.add(r.pos);}
+  put('baselineDate',fmtDate(baseSnapshot.snapshotAt));
+  put('totalObserved',fmtCount(seen.size));put('totalCalculable',fmtCount(calc.size));put('totalUnmeasured',fmtCount(seen.size-calc.size));
+  if(catalog&&Array.isArray(catalog.products)){
+    const ct=catalog.products.filter(p=>calc.has(String(p.itemCode))).length;
+    put('liveCalculable',fmtCount(ct)+' / '+fmtCount(catalog.products.length));
+    put('liveUnmeasured',fmtCount(catalog.products.length-ct));
+  }else{put('liveCalculable','カタログ未確認');put('liveUnmeasured','カタログ未確認');}
+  setState('coverageState','集計済み','ok');
+}
+function nextBackup(now){
+  const jst=new Date(now+9*3600000);
+  const today=Date.UTC(jst.getUTCFullYear(),jst.getUTCMonth(),jst.getUTCDate(),3)-9*3600000;
+  return today>now?today:today+86400000;
+}
+async function checkBackup(){
+  const now=Date.now(),next=nextBackup(now);
+  put('backupNext',fmtDate(next));
+  try{
+    const b=await fetchData('./data/backup-status.json');
+    const checked=Date.parse(b.checkedAt),last=b.lastSuccessAt?Date.parse(b.lastSuccessAt):0;
+    if(b.version!==1||!['success','failed','pending','unknown'].includes(b.status)||!Number.isFinite(checked)||checked>now+60000||!Number.isFinite(last)||last>checked)throw Error('invalid backup status');
+    put('backupChecked',fmtDate(checked));put('backupLast',fmtDate(last));
+    const due=next-86400000;
+    if(now-checked>30*3600000||checked<due){setState('backupState','最新状況を未確認','warn');return;}
+    const labels={success:['成功（保存確認済み）','ok'],failed:['失敗','error'],pending:['実行待ち・確認中','warn'],unknown:['確認できません','warn']};
+    const [label,kind]=labels[b.status];setState('backupState',label,kind);
+  }catch(e){put('backupChecked','取得できません');put('backupLast','取得できません');setState('backupState','確認できません','warn');}
+}
 async function checkProgress(){
   try{
     const p=await fetchData('./data/catalog-refresh-progress.json');
@@ -127,18 +194,19 @@ async function checkSizes(){
     put('sizeDate',fmtDate(s.lastVerifiedSizeAt));
     put('sizeCount',fmtCount(distinct.size));
     put('volumeCount',fmtCount(s.rows.filter(r=>typeof r.storageVolumeLiters==='number'&&Number.isFinite(r.storageVolumeLiters)&&r.storageVolumeLiters>0).length));
-    setState('sizeState','読み込み成功','ok');
+    sizeSnapshot=s;setState('sizeState','読み込み成功','ok');
   }catch(e){
-    setState('sizeState','確認できません','warn');
+    sizeSnapshot=null;setState('sizeState','確認できません','warn');
     sizeIds.forEach(id=>put(id,'取得できません'));
   }
 }
 async function check(){
   if($('reload').disabled)return;
   $('reload').disabled=true;
-  [...progressIds,...sizeIds,...deltaIds].forEach(id=>put(id,'確認中'));
+  [...progressIds,...sizeIds,...deltaIds,...coverageIds,...backupIds].forEach(id=>put(id,'確認中'));
   setState('progressState','確認中','');setState('sizeState','確認中','');
-  const supplementary=Promise.all([checkProgress(),checkSizes()]);
+  sizeSnapshot=null;baseSnapshot=null;setState('coverageState','確認中','');setState('backupState','確認中','');
+  const supplementary=Promise.all([checkProgress(),checkSizes(),checkBaseline(),checkBackup()]);
   $('generatedAt').textContent='確認中';$('productCount').textContent='確認中';$('imageCount').textContent='確認中';$('codeCount').textContent='確認中';$('attempted').textContent='確認中';$('fetchFailed').textContent='確認中';$('noProductData').textContent='確認中';$('missingImage').textContent='確認中';$('missingCode').textContent='確認中';$('visibleLabelCodes').textContent='確認中';$('structuredSkuCodes').textContent='確認中';$('invalidCheckDigits').textContent='確認中';$('urlCodeMismatches').textContent='確認中';$('ambiguousCodes').textContent='確認中';$('featureCount').textContent='確認中';$('dateMatch').textContent='確認中';
   setState('catalogState','確認中','');setState('featuresState','確認中','');
   let catalog=null,features=null;
@@ -182,6 +250,7 @@ async function check(){
     }else{$('dateMatch').textContent='比較情報なし';}
   }catch(e){setState('featuresState','読み込み失敗','error');$('featureCount').textContent='取得できません';$('dateMatch').textContent='確認できません';}
   await supplementary;
+  showCoverage(catalog);
   $('reload').disabled=false;
 }
 $('reload').addEventListener('click',check);check();
