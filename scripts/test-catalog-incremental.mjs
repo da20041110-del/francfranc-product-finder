@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {collect,buildRelease,emptyState,plan,retryAt,officialResource,PAGE_LIMIT,SITE_REQUEST_LIMIT,SITEMAP_MAX} from './catalog-incremental-core.mjs';
+import {collect,buildRelease,emptyState,plan,buildSizeTargets,retryAt,officialResource,PAGE_LIMIT,SITE_REQUEST_LIMIT,SITEMAP_MAX} from './catalog-incremental-core.mjs';
 import {exactOfferPrice,parseProducts} from './build-catalog.mjs';
 import {captureSize,evaluate} from './storage-size-core.mjs';
 const base=JSON.parse(await readFile('catalog.json','utf8'));
@@ -177,3 +177,28 @@ assert.equal(badXml.report.stop,'sitemap_invalid');
 assert.equal(badXml.state.listAt,0);
 assert.deepEqual(badXml.state.sitemapScan.todo,[root]);
 console.log('Sitemap coverage: legacy state migration, bounded first batch, production CLI checkpoint, restart at unread shard, HTTP 429 cooldown, invalid input, preserved publication.');
+
+// Size coverage is a priority inside, never in addition to, the daily budget.
+const fakeBase={products:items.slice(0,40).map(pos=>({itemCode:pos,url:product(pos),verifiedCode:true,itemCodeSource:'visible_label'}))};
+const observed=[items[0],items[1]],calculable=[items[0]];
+const targets=buildSizeTargets(fakeBase,{version:1,observed,calculable},{rows:[{pos:items[2],storageVolumeLiters:1}]});
+assert(!targets.has(product(items[0]))&&!targets.has(product(items[2])));
+assert.equal(targets.get(product(items[1])),1);
+assert.equal(targets.get(product(items[3])),0);
+assert.throws(()=>buildSizeTargets(fakeBase,{version:1,observed,calculable:[items[3]]},{rows:[]}));
+const misleading={products:[{...fakeBase.products[3],url:product(items[4])},{...fakeBase.products[4],verifiedCode:false},{...fakeBase.products[5],listingStatus:'previously_verified'}]};
+assert.equal(buildSizeTargets(misleading,{version:1,observed:[],calculable:[]},{rows:[]}).size,0);
+const sizeSet=new Map(order.slice(20,35).map((u,i)=>[u,i<10?0:1]));
+sizeSet.set('https://francfranc.com/products/9999999999999',0);
+const scan={urls:Object.fromEntries(order.map(u=>[u,0])),seen:{[order[20]]:time},pending:{[order[21]]:time+day}};
+const selected=plan(scan,new Set(order.slice(0,40)),PAGE_LIMIT,time,0,sizeSet);
+assert.equal(selected.length,24);assert.equal(new Set(selected).size,24);
+assert(!selected.includes(order[20])&&!selected.includes(order[21]));
+assert(selected.filter(u=>sizeSet.has(u)).length>=8);
+assert(selected.filter(u=>!new Set(order.slice(0,40)).has(u)).length>=12);
+assert(selected.some(u=>order.slice(0,20).includes(u)));
+assert(selected.every(u=>Object.hasOwn(scan.urls,u)));
+const bounded=await collect({...opt,state:{...emptyState(),urls:scan.urls,seen:scan.seen,pending:scan.pending,listAt:time},sizeTargets:sizeSet,parse,request:async()=>({status:404})});
+assert.equal(bounded.report.pages,PAGE_LIMIT);assert(bounded.report.sizeTargetPages<=PAGE_LIMIT);assert(bounded.report.requests<=SITE_REQUEST_LIMIT);
+assert.throws(()=>buildRelease(base,features,{rows:[]},{...bounded,report:{...bounded.report,sizeTargetPages:PAGE_LIMIT+1}},sha,time));
+console.log('Size coverage priority: verified direct POS only, missing/unknown first, normal audit and new products preserved, no additional page requests.');
