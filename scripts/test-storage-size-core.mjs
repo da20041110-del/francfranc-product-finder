@@ -49,3 +49,16 @@ assert.equal(rescue("セット","外箱:W310×D310×H130mm\n箱:W400×D400×H100
 assert.equal(rescue("セット","小:W50×D100×H20mm\n大:W75×D125×H30mm").storageVolumeLiters,null);
 assert.equal(rescue("収納ケース","W20cm×D30×H40(SH30)mm").storageVolumeLiters,null);
 console.log("Size recovery fixtures passed: package/folded priorities, geometry, units, main item and ambiguous sizes remaining unknown.");
+
+// Previously unresolved official wording; only exact complete external or packed
+// dimensions may be recovered. No guessed thickness or component-based totals.
+const phrasing=(title,sizeText)=>evaluate({pos:"1101020052228",title,sourceUrl:"https://francfranc.com/products/1101020052228",sizeText,packageText:null,material:"鉄",checkedAt:"2026-12-22T00:00:00Z",sourceType:"live_page_verified_pos"});
+const grill=phrasing("レンジ グリルパン","外形:W260×D220×H90mm(ふた含む)、内形:W208×D208×深さ30mm");
+assert.equal(grill.method,"official_product_bounding_box");assert.equal(grill.storageVolumeLiters,5.148);
+const folded=phrasing("フォールディングテーブル","W800×D450×H350mm(折り畳んだ際:約W800×D450×H100mm)");
+assert.equal(folded.method,"official_folded_dimensions");assert.equal(folded.storageVolumeLiters,36);
+const frame=phrasing("パールビーズミラー","W430×D25×H590(掛けた時)mm");
+assert.equal(frame.method,"official_product_bounding_box");assert.equal(frame.storageVolumeLiters,6.3425);
+assert.equal(phrasing("ディッシュバスケット","W360~490×D200×H68mm").storageVolumeLiters,null);
+assert.equal(phrasing("ブックエンド 2個セット","ブルー:W100×D100×H115mm、ホワイト:W85×D105×H115mm").storageVolumeLiters,null);
+console.log("Exact external and folded wording recovery passed; ranges/component-only dimensions still unknown.");

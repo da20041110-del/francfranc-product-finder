@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile,writeFile } from 'node:fs/promises';
 import { exactOfferPrice,parseProducts } from './build-catalog.mjs';
 import { captureSize } from './storage-size-core.mjs';
-import { emptyState,collect,buildRelease } from './catalog-incremental-core.mjs';
+import { emptyState,collect,buildRelease,buildSizeTargets } from './catalog-incremental-core.mjs';
 
 const [, , mode,sha,file]=process.argv;
 assert(/^[a-f0-9]{40}$/.test(sha||'')&&file&&['collect','apply'].includes(mode),'Usage: collect|apply BASE_SHA PROOF_FILE');
@@ -17,6 +17,9 @@ const sizes=await json(sizeFile,{version:1,rows:[]});
 const now=Date.now;
 if(mode==='collect'){
   const state=await json(stateFile,emptyState());
+  let sizeTargets=new Map();
+  try{sizeTargets=buildSizeTargets(base,await json("data/size-coverage-baseline.json",null),sizes);}
+  catch{console.warn("Size coverage unavailable; keep the normal bounded catalog plan.");}
   let last=0,engine;
   const request=async(url,kind)=>{
     const gap=Math.max(0,last+2000-now());
@@ -56,7 +59,7 @@ if(mode==='collect'){
     const q=Int8Array.from(vector,x=>Math.max(-127,Math.min(127,Math.round(127*x/norm))));
     return Buffer.from(q.buffer).toString('base64');
   }
-  const proof=await collect({state,base,features,baseCommit:sha,request,parse:parseProducts,priceEvidence:exactOfferPrice,size:captureSize,extract,now});
+  const proof=await collect({state,base,features,baseCommit:sha,request,parse:parseProducts,priceEvidence:exactOfferPrice,size:captureSize,extract,now,sizeTargets});
   await writeFile(file,JSON.stringify(proof)+'\n',{flag:'wx'});
   console.log(JSON.stringify({...proof.report,additions:proof.bundle.products.length,priceCandidates:proof.prices.length,sizeCandidates:proof.sizes.length}));
 }else{

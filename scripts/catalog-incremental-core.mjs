@@ -61,20 +61,51 @@ export function validateState(s){
   return s;
 }
 // Neither a new-product rush nor slow audit should starve the other lane.
-export function plan(state,known,limit=PAGE_LIMIT,now=Date.now(),baseline=0){
+// The published coverage snapshot is de-duplicated by verified POS. Missing
+// size acquisition reuses the same daily request budget; it never triggers a crawl
+// or requests a URL that the current/partial sitemap has not discovered.
+export function buildSizeTargets(base,coverage,sizes){
+  if(!coverage)return new Map();
+  assert(coverage.version===1&&Array.isArray(coverage.observed)&&Array.isArray(coverage.calculable));
+  const observed=new Set(coverage.observed),measured=new Set(coverage.calculable);
+  assert(observed.size===coverage.observed.length&&measured.size===coverage.calculable.length&&
+    [...observed].every(validPos)&&[...measured].every(pos=>observed.has(pos)));
+  for(const r of sizes?.rows||[]){
+    if(!validPos(r?.pos))continue;
+    observed.add(r.pos);if(r.storageVolumeLiters>0)measured.add(r.pos);
+  }
+  const targets=new Map();
+  for(const p of base.products){
+    const pos=p.itemCode;
+    if(!validPos(pos)||p.verifiedCode!==true||p.itemCodeSource!=='visible_label'||
+       p.listingStatus==='previously_verified'||p.url!==ORIGIN+'/products/'+pos||measured.has(pos))continue;
+    targets.set(p.url,observed.has(pos)?1:0);
+  }
+  return targets;
+}
+export function plan(state,known,limit=PAGE_LIMIT,now=Date.now(),baseline=0,sizeTargets=new Map()){
   const order=Object.keys(state.urls).sort((a,b)=>
     (state.seen[a]||0)-(state.seen[b]||0)||state.urls[b]-state.urls[a]||a.localeCompare(b));
   const deferred=order.filter(u=>state.pending[u]&&state.pending[u]<=now).slice(0,Math.floor(limit/3));
   const eligible=order.filter(u=>!state.pending[u]);
   const priority=eligible.filter(u=>!state.seen[u]?!known.has(u)||state.urls[u]>baseline:state.urls[u]>state.seen[u]);
-  const front=[...deferred,...priority.slice(0,Math.ceil(limit*2/3)-deferred.length)];
+  // First-time size checks outrank previously unparsed sizes; either waits at least
+  // a week after an attempt. Reserve at most 8 of 24 slots, keeping both new/price
+  // candidates and oldest-page audit alive. No extra requests or retries.
+  const candidates=eligible.filter(u=>sizeTargets.has(u)&&(!state.seen[u]||now-state.seen[u]>=7*DAY));
+  const reserved=candidates.length?Math.floor(limit/3):0;
+  const frontLimit=reserved?Math.max(Math.ceil(limit/2),deferred.length):Math.ceil(limit*2/3);
+  const front=[...deferred,...priority.slice(0,frontLimit-deferred.length)];
   const picked=new Set(front);
-  return [...front,...eligible.filter(u=>!picked.has(u))].slice(0,limit);
+  const sizeLane=candidates.filter(u=>!picked.has(u)).sort((a,b)=>sizeTargets.get(a)-sizeTargets.get(b)||
+    (state.seen[a]||0)-(state.seen[b]||0)||a.localeCompare(b)).slice(0,reserved);
+  sizeLane.forEach(u=>picked.add(u));
+  return [...front,...sizeLane,...eligible.filter(u=>!picked.has(u))].slice(0,limit);
 }
-export async function collect({state,base,features,baseCommit,request,parse,priceEvidence=()=>false,size,extract,now=Date.now}){
+export async function collect({state,base,features,baseCommit,request,parse,priceEvidence=()=>false,size,extract,now=Date.now,sizeTargets=new Map()}){
   const start=now();
   state=structuredClone(validateState(state));
-  const report={pages:0,requests:0,stop:'',deferredImages:0,sitemapReads:0,sitemapPending:0,sitemapComplete:false};
+  const report={pages:0,sizeTargetPages:0,requests:0,stop:'',deferredImages:0,sitemapReads:0,sitemapPending:0,sitemapComplete:false};
   const sizeRows=new Map(),candidates=[],addFeatures={},seenNewCodes=new Set(),usedImages=new Set(Object.keys(features.features));
   const prices=[];
   const byCode=new Map(base.products.map(p=>[p.itemCode,p]));
@@ -142,9 +173,10 @@ export async function collect({state,base,features,baseCommit,request,parse,pric
   const scanUrls={...state.urls};
   for(const [url,t] of Object.entries(partial))scanUrls[url]=Math.max(scanUrls[url]||0,t);
   const scanPlan={...state,urls:scanUrls};
-  for(const url of report.stop?[]:plan(scanPlan,known,PAGE_LIMIT,start,Date.parse(base.generatedAt))){
+  for(const url of report.stop?[]:plan(scanPlan,known,PAGE_LIMIT,start,Date.parse(base.generatedAt),sizeTargets)){
     const r=await get(url,'product');
     report.pages++;
+    if(sizeTargets.has(url))report.sizeTargetPages++;
     if(!r)break;
     if(r.missing){state.seen[url]=now();delete state.pending[url];continue;}
     const rows=parse(url,r.text);
@@ -197,6 +229,7 @@ export function buildRelease(base,features,sizes,proof,sha,now=Date.now()){
   validateState(proof.state);
   assert(Number.isSafeInteger(proof.report?.requests)&&proof.report.requests>=0&&proof.report.requests<=SITE_REQUEST_LIMIT);
   assert(Number.isSafeInteger(proof.report?.pages)&&proof.report.pages>=0&&proof.report.pages<=PAGE_LIMIT);
+  assert(proof.report.sizeTargetPages===undefined||(Number.isSafeInteger(proof.report.sizeTargetPages)&&proof.report.sizeTargetPages>=0&&proof.report.sizeTargetPages<=proof.report.pages));
   const {sitemapReads,sitemapPending,sitemapComplete}=proof.report;
   assert(Number.isSafeInteger(sitemapReads)&&sitemapReads>=0&&sitemapReads<=SITEMAP_MAX&&sitemapReads<=proof.report.requests);
   assert(sitemapPending===(proof.state.sitemapScan?.todo.length??0)&&typeof sitemapComplete==='boolean');

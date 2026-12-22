@@ -52,11 +52,11 @@ const axisName=Object.freeze({W:"W",幅:"W",D:"D",奥行:"D",奥行き:"D",H:"H"
 const axisToken="(?:奥行き?|高さ|長さ|直径|幅|[WDHLφø])";
 const measureToken="(?:約\\s*)?"+axisToken+"\\s*[:：]?\\s*(?:約\\s*)?\\d+(?:\\.\\d+)?\\s*(?:mm|cm)?";
 const cross="\\s*[×x*]\\s*";
-const measurePrefix=new RegExp("^("+measureToken+"(?:"+cross+measureToken+"){1,2})(?=$|[\\s、,。・;(])","i");
+const measurePrefix=new RegExp("^("+measureToken+"(?:"+cross+measureToken+"){1,2})(?=$|[\\s、,。・;()])","i");
 const measurePart=new RegExp("^(?:約\\s*)?("+axisToken+")\\s*[:：]?\\s*(?:約\\s*)?(\\d+(?:\\.\\d+)?)\\s*(mm|cm)?$","i");
 const secondary=/\s*\(\s*(?:SH|FH|AH)\s*[:：]?\s*\d+(?:\.\d+)?\s*(?:mm|cm)?\s*\)/gi;
 function exactStoragePrefix(text,{round=false,longAxis=false}={}){
- const prepared=clean(text).replace(secondary,"");
+ const prepared=clean(text).replace(secondary,"").replace(/\(掛けた時\)(?=mm|cm)/gi,"");
  const m=prepared.match(measurePrefix);
  if(!m)return null;
  const segments=m[1].split(/[×x*]/i).map(t=>t.trim().match(measurePart));
@@ -116,7 +116,7 @@ function recoverUnparsed(row){
  // Without explicit packaging, do not treat a component of a set or an opened umbrella as the stored item.
  if(/セット|[2-9][点個枚]組|傘|アンブレラ|カバー|カーテン|エコバッグ|トート/.test(title))return null;
  const leading=raw.split(/[、\n]/)[0];
- const direct=leading.replace(/^(?:本体|商品(?:サイズ)?)\s*:\s*/,"");
+ const direct=leading.replace(/^(?:本体|商品(?:サイズ)?|外形(?:寸法)?|外寸(?:サイズ)?)\s*:\s*/,"");
  const d=exactStoragePrefix(direct,{round:true});
  if(!d)return null;
  return {d,kind:"productDims",method:d.round?"official_round_bounding_box":"official_product_bounding_box",confidence:"approximate"};
