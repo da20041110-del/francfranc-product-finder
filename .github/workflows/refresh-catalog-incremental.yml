@@ -1,7 +1,8 @@
 name: Update Francfranc catalog in small batches
 on:
   schedule:
-    - cron: '23 18 * * *' # 03:23 JST, same slot; no additional product crawl
+    - cron: '23 18 * * *' # 03:23 JST
+    - cron: '23 6 * * *' # 15:23 JST; same per-batch cap and cooldown
   pull_request:
     paths:
       - 'scripts/*catalog-incremental*.mjs'
@@ -10,6 +11,11 @@ on:
       - 'scripts/stage-verified-catalog-additions.mjs'
       - 'scripts/storage-size-core.mjs'
       - '.github/workflows/refresh-*catalog*.yml'
+# Hold one lock across collection AND checkpoint publication. PRs run
+# offline in a separate group; delayed scheduled runs never overlap.
+concurrency:
+  group: ${{ github.event_name == 'schedule' && 'refresh-francfranc-catalog' || format('incremental-verify-{0}', github.ref) }}
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
@@ -33,11 +39,10 @@ jobs:
   collect:
     if: github.event_name == 'schedule' && github.ref == 'refs/heads/main'
     needs: verify
-    concurrency:
-      group: refresh-francfranc-catalog
-      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      current: ${{ steps.current.outputs.ok }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,20 +50,38 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Guard against a stale or too-close scheduled batch
+        id: current
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$GITHUB_SHA" ]; then
+            echo "A newer main exists; wait for the next scheduled run."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # GitHub cron can be delayed. A recorded collection less than six
+          # hours ago is not a reason to make up for a missed batch.
+          if ! node --input-type=module -e 'import fs from "node:fs"; const s=JSON.parse(fs.readFileSync("data/catalog-refresh-progress.json","utf8")); const last=Math.max(s.listAt||0,...Object.values(s.seen||{})); process.exit(Date.now()-last<6*3600000?1:0)'; then
+            echo "Recent checkpoint or unavailable state; skipping official requests."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "ok=true" >> "$GITHUB_OUTPUT"
       - run: npm install --no-save --no-package-lock @xenova/transformers@2.17.2
+        if: steps.current.outputs.ok == 'true'
       - run: node scripts/run-catalog-incremental.mjs collect "$GITHUB_SHA" "$RUNNER_TEMP/catalog-proof.json"
+        if: steps.current.outputs.ok == 'true'
       - uses: actions/upload-artifact@v4
+        if: steps.current.outputs.ok == 'true'
         with:
           name: incremental-catalog-proof
           path: ${{ runner.temp }}/catalog-proof.json
           if-no-files-found: error
           retention-days: 7
   publish:
-    if: github.event_name == 'schedule' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'schedule' && github.ref == 'refs/heads/main' && needs.collect.outputs.current == 'true'
     needs: collect
-    concurrency:
-      group: refresh-francfranc-catalog
-      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
