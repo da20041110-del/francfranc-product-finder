@@ -102,7 +102,7 @@ for(const bad of [{...inline,storageVolumeLiters:99},{...inline,packageText:'W1�
  {...inline,originalPackageText:'W1×D1×H1mm'},{...inline,originalPackageText:7}])
  assert.throws(()=>publishInline(bad),/package evidence|Size evidence does not reproduce/);
 
-assert.equal(plan({urls:Object.fromEntries(order.map(u=>[u,0])),seen:{},pending:{[first]:time+day}},new Set(),24,time).includes(first),false);
+assert.equal(plan({urls:Object.fromEntries(order.map(u=>[u,0])),seen:{},pending:{[first]:time+day}},new Set(),PAGE_LIMIT,time).includes(first),false);
 let stopCalls=0;
 const forbidden=await collect({...opt,parse,state:emptyState(),request:async()=>{stopCalls++;return {status:403};}});
 assert.equal(stopCalls,1);
@@ -210,7 +210,8 @@ const sizeSet=new Map(order.slice(20,35).map((u,i)=>[u,i<10?0:1]));
 sizeSet.set('https://francfranc.com/products/9999999999999',0);
 const scan={urls:Object.fromEntries(order.map(u=>[u,0])),seen:{[order[20]]:time},pending:{[order[21]]:time+day}};
 const selected=plan(scan,new Set(order.slice(0,40)),PAGE_LIMIT,time,0,sizeSet);
-assert.equal(selected.length,24);assert.equal(new Set(selected).size,24);
+assert.equal(PAGE_LIMIT,36);assert.equal(SITE_REQUEST_LIMIT,64);
+assert.equal(selected.length,PAGE_LIMIT);assert.equal(new Set(selected).size,PAGE_LIMIT);
 assert(!selected.includes(order[20])&&!selected.includes(order[21]));
 assert(selected.filter(u=>sizeSet.has(u)).length>=8);
 assert(selected.filter(u=>!new Set(order.slice(0,40)).has(u)).length>=12);
@@ -219,6 +220,21 @@ assert(selected.every(u=>Object.hasOwn(scan.urls,u)));
 const bounded=await collect({...opt,state:{...emptyState(),urls:scan.urls,seen:scan.seen,pending:scan.pending,listAt:time},sizeTargets:sizeSet,parse,request:async()=>({status:404})});
 assert.equal(bounded.report.pages,PAGE_LIMIT);assert(bounded.report.sizeTargetPages<=PAGE_LIMIT);assert(bounded.report.requests<=SITE_REQUEST_LIMIT);
 assert.throws(()=>buildRelease(base,features,{rows:[]},{...bounded,report:{...bounded.report,sizeTargetPages:PAGE_LIMIT+1}},sha,time));
+// Image-heavy new products must still stop at the unchanged total request cap.
+let budgetCalls=[];
+const budget=await collect({...opt,state:{...emptyState(),urls:scan.urls,listAt:time},parse,request:async(url,kind)=>{
+ budgetCalls.push([url,kind]);time+=5;
+ return kind==='image'?{status:200,bytes:new Uint8Array([1])}:{status:200,text:html(url.split('/').pop())};
+}});
+assert.equal(budget.report.stop,'request_budget');
+assert.equal(budget.report.requests,64);assert.equal(budgetCalls.length,64);
+assert.equal(budget.report.pages,budgetCalls.filter(([,kind])=>kind==='product').length);
+assert.equal(budget.report.pages,32);
+assert.equal(Object.keys(budget.state.seen).length,32);
+assert.equal(budget.bundle.products.length,32);
+assert.equal(buildRelease(base,features,{rows:[]},budget,sha,time).catalog.products.length,base.products.length+32);
+assert.throws(()=>buildRelease(base,features,{rows:[]},{...budget,report:{...budget.report,requests:65}},sha,time));
+assert.throws(()=>buildRelease(base,features,{rows:[]},{...budget,report:{...budget.report,pages:37}},sha,time));
 console.log('Size coverage priority: verified direct POS only, missing/unknown first, normal audit and new products preserved, no additional page requests.');
 
 // A checkpoint-only change must not be reported as published when Pages still
