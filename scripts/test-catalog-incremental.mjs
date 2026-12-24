@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {collect,buildRelease,emptyState,plan,buildSizeTargets,retryAt,officialResource,PAGE_LIMIT,SITE_REQUEST_LIMIT,SITEMAP_MAX} from './catalog-incremental-core.mjs';
+import {collect,buildRelease,emptyState,plan,buildSizeTargets,retryAt,officialResource,PAGE_LIMIT,SITE_REQUEST_LIMIT,SITEMAP_MAX,LIST_AGE} from './catalog-incremental-core.mjs';
 import {exactOfferPrice,parseProducts} from './build-catalog.mjs';
 import {captureSize,evaluate} from './storage-size-core.mjs';
 const base=JSON.parse(await readFile('catalog.json','utf8'));
@@ -57,6 +57,7 @@ assert.equal(cooling.report.stop,'cooldown');assert.equal(calls.length,0);
 time=start+3*day+5;
 const later=await collect({...opt,base:initial.catalog,features:initial.vectors,state:proof.state,parse,request:async(url,kind)=>{
  calls.push([url,kind]);time+=5;
+ if(kind==='sitemap')return {status:200,text:sitemap(order)};
  if(kind==='image')return {status:200,bytes:new Uint8Array([1])};
  if(url===second)return {status:200,text:html(items[1])};
  return {status:404};
@@ -111,6 +112,24 @@ assert.deepEqual(forbidden.bundle.products,[]);
 console.log('Incremental coverage: published baseline, exact additions, restricted prices, independent sizes, 429 and 403 stop, Retry-After, zero traffic during cooldown, capped restart, and stale-base rejection.');
 
 const root=site+'/sitemap.xml';
+assert.equal(LIST_AGE,2*day);
+const listFreshness=async(age)=>{
+ const requests=[];
+ const state={...emptyState(),listAt:time-age,urls:{[first]:0}};
+ const p=await collect({...opt,parse,state,request:async(url,kind)=>{
+  requests.push(kind);return kind==='sitemap'?{status:200,text:sitemap([second])}:{status:404};
+ }});
+ return {p,requests};
+};
+const freshListing=await listFreshness(LIST_AGE-1);
+assert.deepEqual(freshListing.requests,['product']);
+assert.equal(freshListing.p.state.listAt,time-LIST_AGE+1);
+const dueListing=await listFreshness(LIST_AGE);
+assert.deepEqual(dueListing.requests,['sitemap','product']);
+assert.equal(dueListing.p.state.listAt,time);
+assert.equal(dueListing.p.report.sitemapComplete,true);
+assert(dueListing.p.report.requests<=SITE_REQUEST_LIMIT);
+
 const branches=Array.from({length:SITEMAP_MAX+3},(_,i)=>site+'/sitemap_products_'+(i+1)+'.xml?from='+i+'&to='+(i+1));
 const makeIndex=urls=>'<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(u=>'<sitemap><loc>'+u.replaceAll('&','&amp;')+'</loc></sitemap>').join('')+'</sitemapindex>';
 const visited=[];
