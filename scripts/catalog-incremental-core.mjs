@@ -5,7 +5,7 @@ import { stage, verifiedRecord } from './stage-verified-catalog-additions.mjs';
 import { evaluate, validPos } from './storage-size-core.mjs';
 
 export const ORIGIN='https://francfranc.com';
-export const PAGE_LIMIT=24;
+export const PAGE_LIMIT=36;
 export const SITE_REQUEST_LIMIT=64; // sitemap, product, and official images combined
 const DAY=86400000;
 const LIST_AGE=7*DAY;
@@ -90,7 +90,7 @@ export function plan(state,known,limit=PAGE_LIMIT,now=Date.now(),baseline=0,size
   const eligible=order.filter(u=>!state.pending[u]);
   const priority=eligible.filter(u=>!state.seen[u]?!known.has(u)||state.urls[u]>baseline:state.urls[u]>state.seen[u]);
   // First-time size checks outrank previously unparsed sizes; either waits at least
-  // a week after an attempt. Reserve at most 8 of 24 slots, keeping both new/price
+  // a week after an attempt. Reserve at most one third of the slots, keeping both new/price
   // candidates and oldest-page audit alive. No extra requests or retries.
   const candidates=eligible.filter(u=>sizeTargets.has(u)&&(!state.seen[u]||now-state.seen[u]>=7*DAY));
   const reserved=candidates.length?Math.floor(limit/3):0;
@@ -174,6 +174,8 @@ export async function collect({state,base,features,baseCommit,request,parse,pric
   for(const [url,t] of Object.entries(partial))scanUrls[url]=Math.max(scanUrls[url]||0,t);
   const scanPlan={...state,urls:scanUrls};
   for(const url of report.stop?[]:plan(scanPlan,known,PAGE_LIMIT,start,Date.parse(base.generatedAt),sizeTargets)){
+    // A product page withheld by the total request budget was not attempted.
+    if(report.requests>=SITE_REQUEST_LIMIT){stop('request_budget');break;}
     const r=await get(url,'product');
     report.pages++;
     if(sizeTargets.has(url))report.sizeTargetPages++;
