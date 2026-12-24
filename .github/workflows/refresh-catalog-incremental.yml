@@ -120,14 +120,14 @@ jobs:
           root="https://da20041110-del.github.io/francfranc-product-finder"
           nonce="$GITHUB_RUN_ID"
           matches() {
-            for f in catalog.json image-features.json data/verified-size-observations.json; do
+            for f in catalog.json image-features.json data/verified-size-observations.json data/catalog-refresh-progress.json; do
               if [ ! -f "$f" ]; then continue; fi
               target="$RUNNER_TEMP/verify-$(basename "$f")"
               curl --fail --silent --show-error --max-time 25 "$root/$f?batch=$nonce" -o "$target" &&
                 cmp -s "$f" "$target" || return 1
             done
           }
-          if matches; then echo "Published catalog and image features match."; exit 0; fi
+          if matches; then echo "Published catalog, image features, size observations and progress match."; exit 0; fi
           # GITHUB_TOKEN pushes alone do not trigger a branch-source Pages build.
           status="$(curl --silent --show-error --max-time 25 -X POST -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github+json" -o "$RUNNER_TEMP/pages-build.json" -w '%{http_code}' \
@@ -139,7 +139,7 @@ jobs:
           for i in $(seq 1 16); do
             sleep 15
             nonce="$GITHUB_RUN_ID-$i"
-            if matches; then echo "Published catalog and image features match."; exit 0; fi
+            if matches; then echo "Published catalog, image features, size observations and progress match."; exit 0; fi
           done
-          echo "::error::GitHub Pages has not yet served both verified files."
+          echo "::error::GitHub Pages has not yet served all verified files."
           exit 1

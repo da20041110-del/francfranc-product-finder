@@ -253,8 +253,13 @@ export function buildRelease(base,features,sizes,proof,sha,now=Date.now()){
     seen.add(r.pos);
     const p=known.get(r.pos);
     if(!p||p.itemCodeSource!=='visible_label'||p.verifiedCode!==true||p.url!==r.sourceUrl)continue;
-    const recalculated=evaluate({pos:r.pos,title:r.title,sourceUrl:r.sourceUrl,sizeText:r.sizeText,packageText:r.packageText,material:r.material,checkedAt:r.checkedAt,sourceType:r.sourceType});
-    assert(isDeepStrictEqual(recalculated,r));
+    // evaluate() may derive packageText from the original sizeText. Feed the
+    // original independent packaging field back to the parser, not its derived
+    // output, so a JSON round-trip reproduces the same evidence and provenance.
+    const packageText=Object.hasOwn(r,'originalPackageText')?r.originalPackageText:r.packageText;
+    assert(packageText===null||typeof packageText==='string','Invalid original package evidence');
+    const recalculated=evaluate({pos:r.pos,title:r.title,sourceUrl:r.sourceUrl,sizeText:r.sizeText,packageText,material:r.material,checkedAt:r.checkedAt,sourceType:r.sourceType});
+    assert(isDeepStrictEqual(recalculated,r),'Size evidence does not reproduce for '+r.pos);
     const prior=sizeByPos.get(r.pos);
     // First reliable measurement wins unless a later explicit package/folded measure is stronger.
     const rank=r=>!(r?.storageVolumeLiters>0)||r.confidence==='estimated'?0:(r.confidence==='published'?2:1);

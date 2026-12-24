@@ -84,6 +84,24 @@ assert.deepEqual(withSize.catalog.products.find(p=>p.itemCode===changed.itemCode
 assert.equal(withSize.sizes.rows[0].storageVolumeLiters,.006);
 assert.throws(()=>buildRelease(base,features,{rows:[]},{...proof,prices:[{...rp,title:'別商品'}]},sha,Date.parse(proof.sourceGeneratedAt)));
 assert.throws(()=>buildRelease(base,features,{rows:[]},{...proof,sizes:[{...size,storageVolumeLiters:999}]},sha,Date.parse(proof.sourceGeneratedAt)));
+// Real failure class: a package dimension embedded inside the size text
+// is derived by evaluate(); the independent package field was absent.
+const inlineEvidence={pos:changed.itemCode,title:changed.title,sourceUrl:changed.url,
+ sizeText:'パッケージサイズ:W157×D85×H146mm 商品サイズ:W80×D93×H117mm 容量:350ml',
+ packageText:null,material:'ガラス',checkedAt:proof.sourceGeneratedAt,sourceType:'live_page_verified_pos'};
+const inline=JSON.parse(JSON.stringify(evaluate(inlineEvidence)));
+assert.equal(inline.method,'official_package_dimensions');
+assert.equal(inline.originalPackageText,null);
+assert.equal(inline.packageText,'W157×D85×H146mm');
+const publishInline=r=>buildRelease(base,features,{version:1,rows:[]},{...proof,sizes:[r]},sha,Date.parse(proof.sourceGeneratedAt));
+assert.deepEqual(publishInline(inline).sizes.rows,[inline]);
+const explicit=evaluate({...inlineEvidence,packageText:'W160×D90×H150mm'});
+assert.equal(explicit.originalPackageText,'W160×D90×H150mm');
+assert.deepEqual(publishInline(explicit).sizes.rows,[explicit]);
+for(const bad of [{...inline,storageVolumeLiters:99},{...inline,packageText:'W1×D1×H1mm'},
+ {...inline,originalPackageText:'W1×D1×H1mm'},{...inline,originalPackageText:7}])
+ assert.throws(()=>publishInline(bad),/package evidence|Size evidence does not reproduce/);
+
 assert.equal(plan({urls:Object.fromEntries(order.map(u=>[u,0])),seen:{},pending:{[first]:time+day}},new Set(),24,time).includes(first),false);
 let stopCalls=0;
 const forbidden=await collect({...opt,parse,state:emptyState(),request:async()=>{stopCalls++;return {status:403};}});
@@ -202,3 +220,31 @@ const bounded=await collect({...opt,state:{...emptyState(),urls:scan.urls,seen:s
 assert.equal(bounded.report.pages,PAGE_LIMIT);assert(bounded.report.sizeTargetPages<=PAGE_LIMIT);assert(bounded.report.requests<=SITE_REQUEST_LIMIT);
 assert.throws(()=>buildRelease(base,features,{rows:[]},{...bounded,report:{...bounded.report,sizeTargetPages:PAGE_LIMIT+1}},sha,time));
 console.log('Size coverage priority: verified direct POS only, missing/unknown first, normal audit and new products preserved, no additional page requests.');
+
+// A checkpoint-only change must not be reported as published when Pages still
+// serves the previous progress/cooldown file (all other public files match).
+const wf=await readFile(new URL('../.github/workflows/refresh-catalog-incremental.yml',import.meta.url),'utf8');
+const matchFn=wf.match(/^ {10}matches\(\) \{\n[\s\S]*?^ {10}\}/m)?.[0];
+assert(matchFn,'Missing production Pages comparison');
+const compareTmp=await mkdtemp(join(tmpdir(),'ff-pages-progress-test-'));
+try{
+ const {mkdir}=await import('node:fs/promises');
+ await mkdir(join(compareTmp,'local','data'),{recursive:true});
+ await mkdir(join(compareTmp,'host','data'),{recursive:true});
+ for(const f of ['catalog.json','image-features.json','data/verified-size-observations.json','data/catalog-refresh-progress.json']){
+  const content=f.endsWith('progress.json')?JSON.stringify({seen:{one:1,two:2},blockedUntil:123}):'same';
+  await writeFile(join(compareTmp,'local',f),content);
+  await writeFile(join(compareTmp,'host',f),f.endsWith('progress.json')?JSON.stringify({seen:{one:1},blockedUntil:0}):content);
+ }
+ const runMatches=()=>spawnSync('bash',['-c',[
+  'root=https://pages.example.test; nonce=offline-regression',
+  'curl(){ local url="" target=""; while [ "$#" -gt 0 ]; do case "$1" in https://*) url="$1";shift;; -o) target="$2";shift 2;; --max-time) shift 2;; *) shift;; esac; done; local path="${url#"$root/"}"; path="${path%%[?]*}"; cp "$HOSTED/$path" "$target"; }',
+  matchFn,'matches'
+ ].join('\n')],{cwd:join(compareTmp,'local'),encoding:'utf8',env:{...process.env,RUNNER_TEMP:compareTmp,HOSTED:join(compareTmp,'host')}});
+ const stale=runMatches();
+ assert.equal(stale.status,1,stale.stderr);
+ await writeFile(join(compareTmp,'host','data/catalog-refresh-progress.json'),await readFile(join(compareTmp,'local','data/catalog-refresh-progress.json')));
+ const updated=runMatches();
+ assert.equal(updated.status,0,updated.stderr);
+}finally{await rm(compareTmp,{recursive:true,force:true});}
+console.log('Pages coverage: reject stale progress/cooldown even when other published files match.');
