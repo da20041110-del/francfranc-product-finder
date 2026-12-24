@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {collect,buildRelease,emptyState,plan,buildSizeTargets,retryAt,officialResource,PAGE_LIMIT,SITE_REQUEST_LIMIT,SITEMAP_MAX,LIST_AGE} from './catalog-incremental-core.mjs';
+import {collect,buildRelease,emptyState,plan,buildSizeTargets,shelfSizePriority,retryAt,officialResource,PAGE_LIMIT,SITE_REQUEST_LIMIT,SITEMAP_MAX,LIST_AGE} from './catalog-incremental-core.mjs';
 import {exactOfferPrice,parseProducts} from './build-catalog.mjs';
 import {captureSize,evaluate} from './storage-size-core.mjs';
 const base=JSON.parse(await readFile('catalog.json','utf8'));
@@ -254,6 +254,19 @@ assert.equal(budget.bundle.products.length,32);
 assert.equal(buildRelease(base,features,{rows:[]},budget,sha,time).catalog.products.length,base.products.length+32);
 assert.throws(()=>buildRelease(base,features,{rows:[]},{...budget,report:{...budget.report,requests:65}},sha,time));
 assert.throws(()=>buildRelease(base,features,{rows:[]},{...budget,report:{...budget.report,pages:37}},sha,time));
+// Common shelf categories use at most two thirds of the reserved size lane; the remainder
+// still includes ordinary missing products. No store assortment enters state.
+const general=Array.from({length:24},(_,i)=>product(fixtureCode(110101000000+i)));
+const compact=Array.from({length:24},(_,i)=>product(fixtureCode(110503000000+i)));
+const all=[...general,...compact];
+const shelfTargets=new Map(all.map(u=>[u,0]));
+assert(shelfSizePriority(compact[0])&&!shelfSizePriority(general[0]));
+const mixedScan={urls:Object.fromEntries(all.map(u=>[u,0])),seen:{[compact[0]]:time},pending:{[compact[1]]:time+day}};
+const biased=plan(mixedScan,new Set(all),PAGE_LIMIT,time,0,shelfTargets);
+assert.equal(biased.length,PAGE_LIMIT);
+assert(biased.slice(0,8).every(u=>compact.includes(u)));
+assert(biased.slice(8,12).every(u=>general.includes(u)));
+assert(!biased.includes(compact[0])&&!biased.includes(compact[1]));
 console.log('Size coverage priority: verified direct POS only, missing/unknown first, normal audit and new products preserved, no additional page requests.');
 
 // A checkpoint-only change must not be reported as published when Pages still

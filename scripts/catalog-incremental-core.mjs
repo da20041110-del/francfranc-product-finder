@@ -83,6 +83,14 @@ export function buildSizeTargets(base,coverage,sizes){
   }
   return targets;
 }
+// Common compact retail categories with many size gaps. This is a public
+// product-category preference, never an individual store assortment or stock list.
+// One third of the size lane retains the normal oldest/first-time order.
+const SHELF_SIZE_FAMILIES=new Set(["110111","111101","111107","110517","110606","110211","110408","110601","110203","110502","110608","110503","110109","110512","110604","110602","110209","110506"]);
+export function shelfSizePriority(url){
+  const code=String(url).split("/").at(-1);
+  return validPos(code)&&SHELF_SIZE_FAMILIES.has(code.slice(0,6));
+}
 export function plan(state,known,limit=PAGE_LIMIT,now=Date.now(),baseline=0,sizeTargets=new Map()){
   const order=Object.keys(state.urls).sort((a,b)=>
     (state.seen[a]||0)-(state.seen[b]||0)||state.urls[b]-state.urls[a]||a.localeCompare(b));
@@ -97,8 +105,16 @@ export function plan(state,known,limit=PAGE_LIMIT,now=Date.now(),baseline=0,size
   const frontLimit=reserved?Math.max(Math.ceil(limit/2),deferred.length):Math.ceil(limit*2/3);
   const front=[...deferred,...priority.slice(0,frontLimit-deferred.length)];
   const picked=new Set(front);
-  const sizeLane=candidates.filter(u=>!picked.has(u)).sort((a,b)=>sizeTargets.get(a)-sizeTargets.get(b)||
-    (state.seen[a]||0)-(state.seen[b]||0)||a.localeCompare(b)).slice(0,reserved);
+  const sizeOrder=candidates.filter(u=>!picked.has(u)).sort((a,b)=>sizeTargets.get(a)-sizeTargets.get(b)||
+    (state.seen[a]||0)-(state.seen[b]||0)||a.localeCompare(b));
+  // Prioritize missing size information in shelf categories without adding requests
+  // or retrying a page before the existing cooldown. Never starve other products.
+  const preferred=sizeOrder.filter(shelfSizePriority).sort((a,b)=>
+    [...SHELF_SIZE_FAMILIES].indexOf(a.split("/").at(-1).slice(0,6))-
+    [...SHELF_SIZE_FAMILIES].indexOf(b.split("/").at(-1).slice(0,6))||
+    sizeTargets.get(a)-sizeTargets.get(b)).slice(0,Math.ceil(reserved*2/3));
+  const preferredSet=new Set(preferred);
+  const sizeLane=[...preferred,...sizeOrder.filter(u=>!preferredSet.has(u))].slice(0,reserved);
   sizeLane.forEach(u=>picked.add(u));
   return [...front,...sizeLane,...eligible.filter(u=>!picked.has(u))].slice(0,limit);
 }
