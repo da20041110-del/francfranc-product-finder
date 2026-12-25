@@ -62,7 +62,7 @@ jobs:
           fi
           # GitHub cron can be delayed. A recorded collection less than six
           # hours ago is not a reason to make up for a missed batch.
-          if ! node --input-type=module -e 'import fs from "node:fs"; const s=JSON.parse(fs.readFileSync("data/catalog-refresh-progress.json","utf8")); const last=Math.max(s.listAt||0,...Object.values(s.seen||{})); process.exit(Date.now()-last<6*3600000?1:0)'; then
+          if ! node --input-type=module -e 'import fs from "node:fs"; const s=JSON.parse(fs.readFileSync("data/catalog-refresh-progress.json","utf8")); const last=Math.max(s.listAt||0,...Object.values(s.seen||{}),...Object.values(s.sizeOnlySeen||{})); process.exit(Date.now()-last<6*3600000?1:0)'; then
             echo "Recent checkpoint or unavailable state; skipping official requests."
             echo "ok=false" >> "$GITHUB_OUTPUT"
             exit 0

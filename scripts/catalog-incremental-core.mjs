@@ -50,6 +50,7 @@ function productSitemap(url){
 export function validateState(s){
   assert(s?.version===1&&Number.isSafeInteger(s.blockedUntil)&&s.blockedUntil>=0&&Number.isSafeInteger(s.listAt)&&s.listAt>=0);
   for(const obj of [s.urls,s.seen,s.pending])validateProductTimes(obj);
+  if(s.sizeOnlySeen!==undefined)validateProductTimes(s.sizeOnlySeen);
   if(s.sitemapScan!==undefined){
     const x=s.sitemapScan;
     assert(x&&Array.isArray(x.todo)&&x.todo.length>0&&Array.isArray(x.visited));
@@ -62,8 +63,9 @@ export function validateState(s){
 }
 // Neither a new-product rush nor slow audit should starve the other lane.
 // The published coverage snapshot is de-duplicated by verified POS. Missing
-// size acquisition reuses the same daily request budget; it never triggers a crawl
-// or requests a URL that the current/partial sitemap has not discovered.
+// size acquisition reuses the same daily request budget. Previously verified
+// exact-POS catalog URLs can use a dedicated size-only lane without being
+// treated as discovered sitemap pages or used for additions/price changes.
 export function buildSizeTargets(base,coverage,sizes){
   if(!coverage)return new Map();
   assert(coverage.version===1&&Array.isArray(coverage.observed)&&Array.isArray(coverage.calculable));
@@ -77,7 +79,7 @@ export function buildSizeTargets(base,coverage,sizes){
   const targets=new Map();
   for(const p of base.products){
     const pos=p.itemCode;
-    if(!validPos(pos)||p.verifiedCode!==true||p.itemCodeSource!=='visible_label'||
+    if(!validPos(pos)||pos.startsWith('1108')||p.verifiedCode!==true||p.itemCodeSource!=='visible_label'||
        p.listingStatus==='previously_verified'||p.url!==ORIGIN+'/products/'+pos||measured.has(pos))continue;
     targets.set(p.url,observed.has(pos)?1:0);
   }
@@ -91,7 +93,7 @@ export function shelfSizePriority(url){
   const code=String(url).split("/").at(-1);
   return validPos(code)&&SHELF_SIZE_FAMILIES.has(code.slice(0,6));
 }
-export function plan(state,known,limit=PAGE_LIMIT,now=Date.now(),baseline=0,sizeTargets=new Map()){
+export function plan(state,known,limit=PAGE_LIMIT,now=Date.now(),baseline=0,sizeTargets=new Map(),sizeOnly=new Set()){
   const order=Object.keys(state.urls).sort((a,b)=>
     (state.seen[a]||0)-(state.seen[b]||0)||state.urls[b]-state.urls[a]||a.localeCompare(b));
   const deferred=order.filter(u=>state.pending[u]&&state.pending[u]<=now).slice(0,Math.floor(limit/3));
@@ -101,7 +103,11 @@ export function plan(state,known,limit=PAGE_LIMIT,now=Date.now(),baseline=0,size
   // a week after an attempt. Reserve at most one third of the slots, keeping both new/price
   // candidates and oldest-page audit alive. No extra requests or retries.
   const candidates=eligible.filter(u=>sizeTargets.has(u)&&(!state.seen[u]||now-state.seen[u]>=7*DAY));
-  const reserved=candidates.length?Math.floor(limit/3):0;
+  const offSitemap=[...sizeOnly].filter(u=>!Object.hasOwn(state.urls,u)&&sizeTargets.has(u)&&!state.pending[u]&&
+    (!state.sizeOnlySeen?.[u]||now-state.sizeOnlySeen[u]>=7*DAY)).sort((a,b)=>
+      Number(shelfSizePriority(b))-Number(shelfSizePriority(a))||sizeTargets.get(a)-sizeTargets.get(b)||
+      (state.sizeOnlySeen?.[a]||0)-(state.sizeOnlySeen?.[b]||0)||a.localeCompare(b));
+  const reserved=candidates.length||offSitemap.length?Math.floor(limit/3):0;
   const frontLimit=reserved?Math.max(Math.ceil(limit/2),deferred.length):Math.ceil(limit*2/3);
   const front=[...deferred,...priority.slice(0,frontLimit-deferred.length)];
   const picked=new Set(front);
@@ -114,20 +120,23 @@ export function plan(state,known,limit=PAGE_LIMIT,now=Date.now(),baseline=0,size
     [...SHELF_SIZE_FAMILIES].indexOf(b.split("/").at(-1).slice(0,6))||
     sizeTargets.get(a)-sizeTargets.get(b)).slice(0,Math.ceil(reserved*2/3));
   const preferredSet=new Set(preferred);
-  const sizeLane=[...preferred,...sizeOrder.filter(u=>!preferredSet.has(u))].slice(0,reserved);
+  // The new lane uses at most two thirds of the existing 12 size slots.
+  // Preserve at least a third for listed, normally queued size pages.
+  const extra=offSitemap.slice(0,Math.ceil(reserved*2/3));
+  const sizeLane=[...extra,...preferred,...sizeOrder.filter(u=>!preferredSet.has(u))].slice(0,reserved);
   sizeLane.forEach(u=>picked.add(u));
   return [...front,...sizeLane,...eligible.filter(u=>!picked.has(u))].slice(0,limit);
 }
 export async function collect({state,base,features,baseCommit,request,parse,priceEvidence=()=>false,size,extract,now=Date.now,sizeTargets=new Map()}){
   const start=now();
   state=structuredClone(validateState(state));
-  const report={pages:0,sizeTargetPages:0,requests:0,stop:'',deferredImages:0,sitemapReads:0,sitemapPending:0,sitemapComplete:false};
+  const report={pages:0,sizeTargetPages:0,sizeOnlyPages:0,requests:0,stop:'',deferredImages:0,sitemapReads:0,sitemapPending:0,sitemapComplete:false};
   const sizeRows=new Map(),candidates=[],addFeatures={},seenNewCodes=new Set(),usedImages=new Set(Object.keys(features.features));
   const prices=[];
   const byCode=new Map(base.products.map(p=>[p.itemCode,p]));
   const known=new Set(base.products.map(p=>String(p.url||'').split(/[?#]/)[0]));
   const stop=(msg)=>{report.stop=msg;};
-  async function get(url,kind){
+  async function get(url,kind,{sizeOnlyPage=false}={}){
     assert(officialResource(url,kind));
     if(report.requests>=SITE_REQUEST_LIMIT){stop('request_budget');return null;}
     report.requests++;
@@ -139,6 +148,9 @@ export async function collect({state,base,features,baseCommit,request,parse,pric
       stop('HTTP_'+status);return null;
     }
     if(status===404||status===410)return {missing:true};
+    // A catalog-only variant may now redirect to another variant. Do not follow,
+    // do not infer a size, and do not treat it as a completed listing check.
+    if(sizeOnlyPage&&[301,302,303,307,308].includes(status))return {missing:true};
     if(status!==200){stop('HTTP_'+status);return null;}
     return r;
   }
@@ -189,13 +201,36 @@ export async function collect({state,base,features,baseCommit,request,parse,pric
   const scanUrls={...state.urls};
   for(const [url,t] of Object.entries(partial))scanUrls[url]=Math.max(scanUrls[url]||0,t);
   const scanPlan={...state,urls:scanUrls};
-  for(const url of report.stop?[]:plan(scanPlan,known,PAGE_LIMIT,start,Date.parse(base.generatedAt),sizeTargets)){
+  // Only canonical exact-POS URLs that the already-published public catalog
+  // independently verified. A completed recent listing is still required.
+  // This is NOT a new sitemap, discovery crawl, or retry outside the budget.
+  const sizeOnly=new Set();
+  if(state.listAt>0&&start-state.listAt<=3*DAY&&!state.sitemapScan){
+    for(const p of base.products){
+      const pos=p.itemCode;
+      if(validPos(pos)&&!pos.startsWith('1108')&&p.verifiedCode===true&&p.itemCodeSource==='visible_label'&&p.listingStatus!=='previously_verified'&&
+        p.url===ORIGIN+'/products/'+pos&&sizeTargets.has(p.url)&&!Object.hasOwn(scanUrls,p.url))sizeOnly.add(p.url);
+    }
+  }
+  for(const url of report.stop?[]:plan(scanPlan,known,PAGE_LIMIT,start,Date.parse(base.generatedAt),sizeTargets,sizeOnly)){
     // A product page withheld by the total request budget was not attempted.
     if(report.requests>=SITE_REQUEST_LIMIT){stop('request_budget');break;}
-    const r=await get(url,'product');
+    const only=sizeOnly.has(url);
+    const r=await get(url,'product',{sizeOnlyPage:only});
     report.pages++;
     if(sizeTargets.has(url))report.sizeTargetPages++;
+    if(only)report.sizeOnlyPages++;
     if(!r)break;
+    if(only){
+      // Keep a separate checkpoint so the normal listing progress is unchanged.
+      (state.sizeOnlySeen??={})[url]=now();
+      if(!r.missing){
+        const rows=parse(url,r.text),[p]=rows;
+        if(rows.length===1&&p?.url===url&&p.itemCodeSource==='visible_label'&&p.verifiedCode&&
+          p.itemCode===p.urlItemCode&&url===ORIGIN+'/products/'+p.itemCode)size(sizeRows,p,r.text);
+      }
+      continue;
+    }
     if(r.missing){state.seen[url]=now();delete state.pending[url];continue;}
     const rows=parse(url,r.text);
     const [p]=rows;
@@ -225,6 +260,8 @@ export async function collect({state,base,features,baseCommit,request,parse,pric
     state.seen=Object.fromEntries(Object.entries(state.seen).sort((a,b)=>b[1]-a[1]).slice(0,MAX_PRODUCT_URLS));
   if(Object.keys(state.pending).length>MAX_PRODUCT_URLS)
     state.pending=Object.fromEntries(Object.entries(state.pending).sort((a,b)=>a[1]-b[1]).slice(0,MAX_PRODUCT_URLS));
+  if(Object.keys(state.sizeOnlySeen||{}).length>MAX_PRODUCT_URLS)
+    state.sizeOnlySeen=Object.fromEntries(Object.entries(state.sizeOnlySeen).sort((a,b)=>b[1]-a[1]).slice(0,MAX_PRODUCT_URLS));
   validateState(state);
   const end=now();
   if(state.blockedUntil<=end)state.blockedUntil=0;
@@ -248,6 +285,7 @@ export function buildRelease(base,features,sizes,proof,sha,now=Date.now()){
   assert(Number.isSafeInteger(proof.report?.requests)&&proof.report.requests>=0&&proof.report.requests<=SITE_REQUEST_LIMIT);
   assert(Number.isSafeInteger(proof.report?.pages)&&proof.report.pages>=0&&proof.report.pages<=PAGE_LIMIT);
   assert(proof.report.sizeTargetPages===undefined||(Number.isSafeInteger(proof.report.sizeTargetPages)&&proof.report.sizeTargetPages>=0&&proof.report.sizeTargetPages<=proof.report.pages));
+  assert(proof.report.sizeOnlyPages===undefined||(Number.isSafeInteger(proof.report.sizeOnlyPages)&&proof.report.sizeOnlyPages>=0&&proof.report.sizeOnlyPages<=Math.ceil(Math.floor(PAGE_LIMIT/3)*2/3)&&proof.report.sizeOnlyPages<=proof.report.sizeTargetPages));
   const {sitemapReads,sitemapPending,sitemapComplete}=proof.report;
   assert(Number.isSafeInteger(sitemapReads)&&sitemapReads>=0&&sitemapReads<=SITEMAP_MAX&&sitemapReads<=proof.report.requests);
   assert(sitemapPending===(proof.state.sitemapScan?.todo.length??0)&&typeof sitemapComplete==='boolean');
