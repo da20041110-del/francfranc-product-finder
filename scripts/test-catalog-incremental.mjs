@@ -269,6 +269,55 @@ assert(biased.slice(8,12).every(u=>general.includes(u)));
 assert(!biased.includes(compact[0])&&!biased.includes(compact[1]));
 console.log('Size coverage priority: verified direct POS only, missing/unknown first, normal audit and new products preserved, no additional page requests.');
 
+// Previously verified exact-POS variants missing from the sitemap may use at
+// most eight existing size slots, but never enter the listing count or prices.
+const variants=base.products.filter(p=>p.verifiedCode===true&&p.itemCodeSource==='visible_label'&&p.listingStatus!=='previously_verified'&&p.url===product(p.itemCode)&&shelfSizePriority(p.url)).slice(0,14);
+assert(variants.length===14);
+const offTargets=new Map(variants.map(p=>[p.url,0]));
+offTargets.set(product(items[45]),0); // not a verified catalog product
+const offState={...emptyState(),listAt:time,urls:Object.fromEntries(order.slice(0,40).map(u=>[u,0]))};
+const offCalls=[];
+const off=await collect({...opt,parse,state:offState,sizeTargets:offTargets,request:async(url,kind)=>{
+ offCalls.push([url,kind]);time+=1;
+ if(variants.some(p=>p.url===url))return {status:url===variants[0].url?302:200,text:html(url.split('/').pop())};
+ return {status:404};
+},size:(rows,p)=>rows.set(p.itemCode,evaluate({pos:p.itemCode,title:p.title,sourceUrl:p.url,sizeText:'W10×D20×H30mm',packageText:null,material:'',checkedAt:new Date(time).toISOString(),sourceType:'live_page_verified_pos'}))});
+assert.equal(off.report.pages,PAGE_LIMIT);
+assert.equal(off.report.sizeOnlyPages,8);
+assert.equal(off.report.requests,PAGE_LIMIT);
+assert.equal(off.report.stop,'');
+assert.equal(Object.keys(off.state.sizeOnlySeen).length,8);
+assert.equal(Object.keys(off.state.urls).length,40);
+assert(!offCalls.some(([u])=>u===product(items[45])));
+assert(offCalls.every(([,k])=>k==='product'));
+assert(off.sizes.length>0&&off.sizes.length<=8);
+assert(off.sizes.every(r=>variants.some(p=>p.itemCode===r.pos)));
+assert.equal(off.prices.length,0);assert.equal(off.bundle.products.length,0);
+assert.equal(buildRelease(base,features,{rows:[]},off,sha,time).catalog,base);
+assert.throws(()=>buildRelease(base,features,{rows:[]},{...off,report:{...off.report,sizeOnlyPages:9}},sha,time));
+const secondOff=await collect({...opt,parse,state:off.state,sizeTargets:offTargets,request:async(url,kind)=>{time+=1;assert(!off.state.sizeOnlySeen[url]);return {status:404}}});
+assert(secondOff.report.sizeOnlyPages<=6);
+const limited=await collect({...opt,parse,state:offState,sizeTargets:offTargets,request:async(url,kind)=>{
+ if(variants.some(p=>p.url===url))return {status:429,retryAfter:'90000'};
+ return {status:404};
+}});
+assert.equal(limited.report.stop,'HTTP_429');
+assert(limited.state.blockedUntil>=time+day);
+assert.equal(limited.report.sizeOnlyPages,1);
+const singleOnly=new Map([[variants[0].url,0]]);
+const noCapture=async(status,body)=>collect({...opt,parse,state:offState,sizeTargets:singleOnly,size:()=>{throw Error('must not capture mismatched or redirected size')},request:async(url,kind)=>url===variants[0].url?{status,text:body}:{status:404}});
+const redirected=await noCapture(302,html(variants[0].itemCode));
+assert.equal(redirected.report.sizeOnlyPages,1);assert.equal(redirected.report.stop,'');
+assert.equal(redirected.sizes.length,0);
+const wrongPos=await noCapture(200,html(variants[1].itemCode));
+assert.equal(wrongPos.report.sizeOnlyPages,1);assert.equal(wrongPos.sizes.length,0);
+const furniture=fixtureCode(110801000000);
+assert.equal(buildSizeTargets({products:[{itemCode:furniture,url:product(furniture),verifiedCode:true,itemCodeSource:'visible_label'}]},{version:1,observed:[],calculable:[]},{rows:[]}).size,0);
+const oldPartial=await collect({...opt,parse,state:{...offState,listAt:0,sitemapScan:{todo:[root],visited:[],urls:{}}},sizeTargets:offTargets,request:async(url,kind)=>kind==='sitemap'?{status:403}:{status:404}});
+assert.equal(oldPartial.report.sizeOnlyPages,0);
+assert.equal(oldPartial.report.stop,'HTTP_403');
+console.log('Verified off-sitemap size-only lane: capped, independent progress, no price/addition changes, exact POS and no retries or redirect-following, 429 stop.');
+
 // A checkpoint-only change must not be reported as published when Pages still
 // serves the previous progress/cooldown file (all other public files match).
 const wf=await readFile(new URL('../.github/workflows/refresh-catalog-incremental.yml',import.meta.url),'utf8');
