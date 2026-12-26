@@ -14033,7 +14033,7 @@
     },
     {
       "title": "ロサーン マルチマット",
-      "price": "2064",
+      "price": "500",
       "currency": "JPY",
       "image": "https://francfranc.com/cdn/shop/products/1105170017014_d1.jpg?v=1612322202",
       "imageSource": "visible_code_filename",
@@ -18983,7 +18983,7 @@
     },
     {
       "title": "アートプランツ バンクシア グリーン",
-      "price": "1200",
+      "price": "600",
       "currency": "JPY",
       "image": "https://francfranc.com/cdn/shop/products/1111070037229_d1.jpg?v=1658109355",
       "imageSource": "visible_code_filename",
@@ -168992,5 +168992,7 @@
     }
   ],
   "lastVerifiedAdditionAt": "2026-12-19T22:29:27.001Z",
-  "lastVerifiedAdditionCount": 13
+  "lastVerifiedAdditionCount": 13,
+  "lastVerifiedPriceUpdateAt": "2026-12-26T13:32:06.013Z",
+  "lastVerifiedPriceUpdateCount": 2
 }
