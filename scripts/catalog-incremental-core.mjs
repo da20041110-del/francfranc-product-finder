@@ -5,7 +5,7 @@ import { stage, verifiedRecord } from './stage-verified-catalog-additions.mjs';
 import { evaluate, validPos } from './storage-size-core.mjs';
 
 export const ORIGIN='https://francfranc.com';
-export const PAGE_LIMIT=36;
+export const PAGE_LIMIT=48;
 export const SITE_REQUEST_LIMIT=64; // sitemap, product, and official images combined
 const DAY=86400000;
 export const LIST_AGE=2*DAY; // shared complete-list freshness: begin refresh at 48h, consumers expire at 72h
@@ -120,7 +120,7 @@ export function plan(state,known,limit=PAGE_LIMIT,now=Date.now(),baseline=0,size
     [...SHELF_SIZE_FAMILIES].indexOf(b.split("/").at(-1).slice(0,6))||
     sizeTargets.get(a)-sizeTargets.get(b)).slice(0,Math.ceil(reserved*2/3));
   const preferredSet=new Set(preferred);
-  // The new lane uses at most two thirds of the existing 12 size slots.
+  // The new lane uses at most two thirds of the existing 16 size slots.
   // Preserve at least a third for listed, normally queued size pages.
   const extra=offSitemap.slice(0,Math.ceil(reserved*2/3));
   const sizeLane=[...extra,...preferred,...sizeOrder.filter(u=>!preferredSet.has(u))].slice(0,reserved);

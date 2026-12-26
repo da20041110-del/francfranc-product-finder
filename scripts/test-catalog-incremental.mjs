@@ -229,7 +229,7 @@ const sizeSet=new Map(order.slice(20,35).map((u,i)=>[u,i<10?0:1]));
 sizeSet.set('https://francfranc.com/products/9999999999999',0);
 const scan={urls:Object.fromEntries(order.map(u=>[u,0])),seen:{[order[20]]:time},pending:{[order[21]]:time+day}};
 const selected=plan(scan,new Set(order.slice(0,40)),PAGE_LIMIT,time,0,sizeSet);
-assert.equal(PAGE_LIMIT,36);assert.equal(SITE_REQUEST_LIMIT,64);
+assert.equal(PAGE_LIMIT,48);assert.equal(SITE_REQUEST_LIMIT,64);
 assert.equal(selected.length,PAGE_LIMIT);assert.equal(new Set(selected).size,PAGE_LIMIT);
 assert(!selected.includes(order[20])&&!selected.includes(order[21]));
 assert(selected.filter(u=>sizeSet.has(u)).length>=8);
@@ -253,24 +253,24 @@ assert.equal(Object.keys(budget.state.seen).length,32);
 assert.equal(budget.bundle.products.length,32);
 assert.equal(buildRelease(base,features,{rows:[]},budget,sha,time).catalog.products.length,base.products.length+32);
 assert.throws(()=>buildRelease(base,features,{rows:[]},{...budget,report:{...budget.report,requests:65}},sha,time));
-assert.throws(()=>buildRelease(base,features,{rows:[]},{...budget,report:{...budget.report,pages:37}},sha,time));
+assert.throws(()=>buildRelease(base,features,{rows:[]},{...budget,report:{...budget.report,pages:PAGE_LIMIT+1}},sha,time));
 // Common shelf categories use at most two thirds of the reserved size lane; the remainder
 // still includes ordinary missing products. No store assortment enters state.
-const general=Array.from({length:24},(_,i)=>product(fixtureCode(110101000000+i)));
-const compact=Array.from({length:24},(_,i)=>product(fixtureCode(110503000000+i)));
+const general=Array.from({length:30},(_,i)=>product(fixtureCode(110101000000+i)));
+const compact=Array.from({length:30},(_,i)=>product(fixtureCode(110503000000+i)));
 const all=[...general,...compact];
 const shelfTargets=new Map(all.map(u=>[u,0]));
 assert(shelfSizePriority(compact[0])&&!shelfSizePriority(general[0]));
 const mixedScan={urls:Object.fromEntries(all.map(u=>[u,0])),seen:{[compact[0]]:time},pending:{[compact[1]]:time+day}};
 const biased=plan(mixedScan,new Set(all),PAGE_LIMIT,time,0,shelfTargets);
 assert.equal(biased.length,PAGE_LIMIT);
-assert(biased.slice(0,8).every(u=>compact.includes(u)));
-assert(biased.slice(8,12).every(u=>general.includes(u)));
+assert(biased.slice(0,11).every(u=>compact.includes(u)));
+assert(biased.slice(11,16).every(u=>general.includes(u)));
 assert(!biased.includes(compact[0])&&!biased.includes(compact[1]));
 console.log('Size coverage priority: verified direct POS only, missing/unknown first, normal audit and new products preserved, no additional page requests.');
 
 // Previously verified exact-POS variants missing from the sitemap may use at
-// most eight existing size slots, but never enter the listing count or prices.
+// most eleven existing size slots, but never enter the listing count or prices.
 const variants=base.products.filter(p=>p.verifiedCode===true&&p.itemCodeSource==='visible_label'&&p.listingStatus!=='previously_verified'&&p.url===product(p.itemCode)&&shelfSizePriority(p.url)).slice(0,14);
 assert(variants.length===14);
 const offTargets=new Map(variants.map(p=>[p.url,0]));
@@ -283,20 +283,20 @@ const off=await collect({...opt,parse,state:offState,sizeTargets:offTargets,requ
  return {status:404};
 },size:(rows,p)=>rows.set(p.itemCode,evaluate({pos:p.itemCode,title:p.title,sourceUrl:p.url,sizeText:'W10×D20×H30mm',packageText:null,material:'',checkedAt:new Date(time).toISOString(),sourceType:'live_page_verified_pos'}))});
 assert.equal(off.report.pages,PAGE_LIMIT);
-assert.equal(off.report.sizeOnlyPages,8);
+assert.equal(off.report.sizeOnlyPages,11);
 assert.equal(off.report.requests,PAGE_LIMIT);
 assert.equal(off.report.stop,'');
-assert.equal(Object.keys(off.state.sizeOnlySeen).length,8);
+assert.equal(Object.keys(off.state.sizeOnlySeen).length,11);
 assert.equal(Object.keys(off.state.urls).length,40);
 assert(!offCalls.some(([u])=>u===product(items[45])));
 assert(offCalls.every(([,k])=>k==='product'));
-assert(off.sizes.length>0&&off.sizes.length<=8);
+assert(off.sizes.length>0&&off.sizes.length<=11);
 assert(off.sizes.every(r=>variants.some(p=>p.itemCode===r.pos)));
 assert.equal(off.prices.length,0);assert.equal(off.bundle.products.length,0);
 assert.equal(buildRelease(base,features,{rows:[]},off,sha,time).catalog,base);
-assert.throws(()=>buildRelease(base,features,{rows:[]},{...off,report:{...off.report,sizeOnlyPages:9}},sha,time));
+assert.throws(()=>buildRelease(base,features,{rows:[]},{...off,report:{...off.report,sizeOnlyPages:12}},sha,time));
 const secondOff=await collect({...opt,parse,state:off.state,sizeTargets:offTargets,request:async(url,kind)=>{time+=1;assert(!off.state.sizeOnlySeen[url]);return {status:404}}});
-assert(secondOff.report.sizeOnlyPages<=6);
+assert(secondOff.report.sizeOnlyPages<=3);
 const limited=await collect({...opt,parse,state:offState,sizeTargets:offTargets,request:async(url,kind)=>{
  if(variants.some(p=>p.url===url))return {status:429,retryAfter:'90000'};
  return {status:404};
