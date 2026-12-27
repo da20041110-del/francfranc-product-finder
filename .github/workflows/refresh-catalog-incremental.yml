@@ -1,8 +1,7 @@
 name: Update Francfranc catalog in small batches
 on:
   schedule:
-    - cron: '23 18 * * *' # 03:23 JST
-    - cron: '23 6 * * *' # 15:23 JST; same per-batch cap and cooldown
+    - cron: '7,37 12-23 * * *' # 21:07–08:37 JST, 24 overnight slots
   pull_request:
     paths:
       - 'scripts/*catalog-incremental*.mjs'
@@ -30,6 +29,7 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/test-catalog-incremental.mjs
+      - run: node scripts/test-catalog-incremental-night.mjs
       - run: node scripts/build-catalog.mjs --self-test
       - run: node scripts/test-storage-size-core.mjs
       - run: node scripts/test-app-safety.mjs
@@ -40,9 +40,10 @@ jobs:
     if: github.event_name == 'schedule' && github.ref == 'refs/heads/main'
     needs: verify
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 35
     outputs:
       current: ${{ steps.current.outputs.ok }}
+      repair: ${{ steps.current.outputs.repair }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -60,13 +61,24 @@ jobs:
             echo "ok=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # GitHub cron can be delayed. A recorded collection less than six
-          # hours ago is not a reason to make up for a missed batch.
-          if ! node --input-type=module -e 'import fs from "node:fs"; const s=JSON.parse(fs.readFileSync("data/catalog-refresh-progress.json","utf8")); const last=Math.max(s.listAt||0,...Object.values(s.seen||{}),...Object.values(s.sizeOnlySeen||{})); process.exit(Date.now()-last<6*3600000?1:0)'; then
-            echo "Recent checkpoint or unavailable state; skipping official requests."
+          # Use actual JST time, an independently bounded nightly budget,
+          # and a single active workflow. Delayed jobs never catch up.
+          if ! node --input-type=module -e 'import fs from "node:fs"; import {nextNightRun} from "./scripts/catalog-incremental-night.mjs"; const s=JSON.parse(fs.readFileSync("data/catalog-refresh-progress.json","utf8")); process.exit(nextNightRun(s,Date.now())?0:1)'; then
+            echo "Outside overnight window, recent batch, cooldown or nightly budget; skipping official requests."
             echo "ok=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          # A level increase is only used after the previous checkpoint was
+          # actually published. A failed public update needs recovery first.
+          for f in data/catalog-refresh-progress.json catalog.json; do
+            target="$RUNNER_TEMP/prior-$(basename "$f")"
+            if ! curl --fail --silent --show-error --max-time 25 "https://da20041110-del.github.io/francfranc-product-finder/$f?guard=$GITHUB_RUN_ID" -o "$target" || ! cmp -s "$f" "$target"; then
+              echo "Previous checkpoint or catalog not yet public; republish without official requests."
+              echo "ok=false" >> "$GITHUB_OUTPUT"
+              echo "repair=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
           echo "ok=true" >> "$GITHUB_OUTPUT"
       - run: npm install --no-save --no-package-lock @xenova/transformers@2.17.2
         if: steps.current.outputs.ok == 'true'
@@ -80,7 +92,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   publish:
-    if: github.event_name == 'schedule' && github.ref == 'refs/heads/main' && needs.collect.outputs.current == 'true'
+    if: github.event_name == 'schedule' && github.ref == 'refs/heads/main' && (needs.collect.outputs.current == 'true' || needs.collect.outputs.repair == 'true')
     needs: collect
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -93,10 +105,12 @@ jobs:
         with:
           node-version: '22'
       - uses: actions/download-artifact@v4
+        if: needs.collect.outputs.current == 'true'
         with:
           name: incremental-catalog-proof
           path: ${{ runner.temp }}
       - name: Verify and commit exact approved changes
+        if: needs.collect.outputs.current == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -117,6 +131,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$(git rev-parse HEAD)"
           root="https://da20041110-del.github.io/francfranc-product-finder"
           nonce="$GITHUB_RUN_ID"
           matches() {

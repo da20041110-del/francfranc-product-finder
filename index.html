@@ -501,8 +501,14 @@ const homeRedirects=new Set([
   '1105120068462?variant=45959014318103','1102020068318?variant=45959115833367'
 ]);
 function displayPrice(p){
-  const label=p.listingStatus==='previously_verified'?'過去の参考価格':'価格';
-  return label+'：'+(p.price?Number(p.price).toLocaleString('ja-JP')+'円':'未取得');
+  const amount=p.price?Number(p.price).toLocaleString('ja-JP')+'円':'未取得';
+  if(p.listingStatus==='previously_verified')return '過去の参考価格：'+amount;
+  const confirmed=Date.parse(p.priceCheckedAt),now=Date.now();
+  if(p.price&&Number.isFinite(confirmed)&&confirmed<=now&&now-confirmed<86400000){
+    const date=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(confirmed);
+    return '公式参考価格：'+amount+'（'+date+'確認・店頭価格は要確認）';
+  }
+  return '参考価格：'+amount+'（最新価格は要確認）';
 }
 function barcodeMatchText(p){
   return p.listingStatus==='previously_verified'?'以前に公式ページで照合済みの品番と一致':'公式ページの品番と一致';
