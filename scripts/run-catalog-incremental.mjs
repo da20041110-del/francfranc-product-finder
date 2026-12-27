@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {nextNightRun,NIGHT_GAP} from './catalog-incremental-night.mjs';
 import { readFile,writeFile } from 'node:fs/promises';
 import { exactOfferPrice,parseProducts } from './build-catalog.mjs';
 import { captureSize } from './storage-size-core.mjs';
@@ -17,13 +18,16 @@ const sizes=await json(sizeFile,{version:1,rows:[]});
 const now=Date.now;
 if(mode==='collect'){
   const state=await json(stateFile,emptyState());
+  const night=nextNightRun(state,now());
+  assert(night,'No eligible overnight batch; skip before any official request.');
   let sizeTargets=new Map();
   try{sizeTargets=buildSizeTargets(base,await json("data/size-coverage-baseline.json",null),sizes);}
   catch{console.warn("Size coverage unavailable; keep the normal bounded catalog plan.");}
   let last=0,engine;
   const request=async(url,kind)=>{
-    const gap=Math.max(0,last+2000-now());
+    const gap=Math.max(0,last+NIGHT_GAP-now());
     if(gap)await new Promise(r=>setTimeout(r,gap));
+    assert(now()+20000<night.end,'Overnight collection window ended');
     last=now();
     const r=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(20000),
       headers:{'user-agent':'FrancfrancProductFinder/0.2 (authorized internal catalog; bounded request rate)',
@@ -59,12 +63,12 @@ if(mode==='collect'){
     const q=Int8Array.from(vector,x=>Math.max(-127,Math.min(127,Math.round(127*x/norm))));
     return Buffer.from(q.buffer).toString('base64');
   }
-  const proof=await collect({state,base,features,baseCommit:sha,request,parse:parseProducts,priceEvidence:exactOfferPrice,size:captureSize,extract,now,sizeTargets});
+  const proof=await collect({state,base,features,baseCommit:sha,request,parse:parseProducts,priceEvidence:exactOfferPrice,size:captureSize,extract,now,sizeTargets,night});
   await writeFile(file,JSON.stringify(proof)+'\n',{flag:'wx'});
-  console.log(JSON.stringify({...proof.report,additions:proof.bundle.products.length,priceCandidates:proof.prices.length,sizeCandidates:proof.sizes.length}));
+  console.log(JSON.stringify({...proof.report,additions:proof.bundle.products.length,priceCandidates:proof.prices.length,sizeCandidates:proof.sizes.length,unchangedPricesConfirmed:proof.priceChecks?.length??0,nightPageLimit:night.pageLimit,nightRequests:proof.state.night.requests,nextLevel:proof.state.night.level}));
 }else{
   const proof=await json(file);
-  const release=buildRelease(base,features,sizes,proof,sha);
+  const release=buildRelease(base,features,sizes,proof,sha,now(),await json(stateFile,emptyState()));
   if(release.catalog!==base)await writeFile('catalog.json',JSON.stringify(release.catalog,null,2)+'\n');
   if(release.vectors!==features)await writeFile('image-features.json',JSON.stringify(release.vectors)+'\n');
   if(release.sizes!==sizes)await writeFile(sizeFile,JSON.stringify(release.sizes)+'\n');

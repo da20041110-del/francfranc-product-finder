@@ -44,10 +44,12 @@
 <div class="item"><span class="key">最後の商品ページ確認</span><span class="value"><span id="pageCheckedAt">確認中</span></span></div>
 <div class="item"><span class="key">取得済み商品ページ（重複除く）</span><span class="value"><span id="seenCount">確認中</span></span></div>
 <div class="item"><span class="key">発見した商品ページURL</span><span class="value"><span id="discoveredCount">確認中</span></span></div>
+<div class="item"><span class="key">直近の夜間ページ確認</span><span class="value" id="nightSeen">確認中</span></div>
+<div class="item"><span class="key">次回の上限目安</span><span class="value" id="nightLimit">確認中</span></div>
 <div class="item"><span class="key">商品URL一覧の収集</span><span class="value"><span id="discoveryState">確認中</span></span></div>
 <div class="item"><span class="key">再確認待ちの商品ページ</span><span class="value"><span id="pendingCount">確認中</span></span></div>
 <div class="item"><span class="key">アクセス待機期限</span><span class="value"><span id="blockedUntil">確認中</span></span></div>
-<small>毎日03:23／15:23（日本時間）に各回最大48商品ページを確認する予定です。開始時刻が遅れる場合があります。取得状況は公開済みの途中保存データを表示します。商品ページの確認件数と新商品の追加件数は異なります。実行の成否は下の更新履歴で確認できます。</small>
+<small>毎日21:00〜翌9:00（日本時間）の30分枠で価格を優先します。1回48ページから開始し、安全な収集・公開4回ごとに72、108、160、200へ段階増量。1回最大200ページ、1夜最大4,800公式リクエスト（一覧・画像含む）。8秒以上の間隔、取得制限時は停止。開始遅延・確認できない品番は残るため全件保証はありません。</small>
 </section>
 <section class="panel">
 <h2>確認済み差分</h2>
@@ -55,7 +57,8 @@
 <div class="item"><span class="key">その追加件数</span><span class="value"><span id="additionCount">確認中</span></span></div>
 <div class="item"><span class="key">直近の価格変更</span><span class="value"><span id="priceDate">確認中</span></span></div>
 <div class="item"><span class="key">その変更件数</span><span class="value"><span id="priceCount">確認中</span></span></div>
-<small>新商品や価格差分がなければこれらの日付は変わりません。</small>
+<div class="item"><span class="key">直近24時間の価格照合済み品番</span><span class="value" id="freshPrices">確認中</span></div>
+<small>価格変更件数と、価格が変わらなかった確認済み件数は異なります。店舗売価は別途確認してください。</small>
 </section>
 <section class="panel">
 <h2>サイズデータの取得状況</h2>
@@ -115,9 +118,9 @@ const fetchData=async(path)=>{
   if(!r.ok)throw new Error('HTTP '+r.status);
   return r.json();
 };
-const progressIds=['pageCheckedAt','seenCount','discoveredCount','discoveryState','pendingCount','blockedUntil'];
+const progressIds=['pageCheckedAt','seenCount','discoveredCount','discoveryState','pendingCount','blockedUntil','nightSeen','nightLimit'];
 const sizeIds=['sizeDate','sizeCount','volumeCount'];
-const deltaIds=['additionDate','additionCount','priceDate','priceCount'];
+const deltaIds=['additionDate','additionCount','priceDate','priceCount','freshPrices'];
 const coverageIds=['baselineDate','totalObserved','totalCalculable','totalUnmeasured','liveCalculable','liveUnmeasured'];
 const backupIds=['backupLast','backupChecked','backupNext'];
 let sizeSnapshot=null,baseSnapshot=null;
@@ -174,6 +177,10 @@ async function checkProgress(){
     const last=stamps.reduce((a,b)=>Math.max(a,b),0);
     put('pageCheckedAt',fmtDate(last));
     put('seenCount',fmtCount(stamps.length));
+    const limits=[48,72,108,160,200];
+    const n=p.night;
+    put('nightSeen',n&&Number.isSafeInteger(n.start)?fmtCount(Object.keys(p.urls).filter(u=>(p.seen[u]||0)>=n.start).length)+' / '+fmtCount(Object.keys(p.urls).length):'夜間更新待ち');
+    put('nightLimit',(limits[n?.level]??48)+' ページ');
     put('discoveredCount',fmtCount(new Set([...Object.keys(p.urls),...Object.keys(scan?.urls||{})]).size));
     put('discoveryState',scan?'途中保存（残り '+scan.todo.length+' ファイル）':p.listAt?'一覧収集済み':'未収集');
     put('pendingCount',fmtCount(Object.keys(p.pending).length));
@@ -218,6 +225,9 @@ async function check(){
     const products=catalog.products;
     put('additionDate',fmtDate(catalog.lastVerifiedAdditionAt));put('additionCount',fmtCount(catalog.lastVerifiedAdditionCount));
     put('priceDate',fmtDate(catalog.lastVerifiedPriceUpdateAt));put('priceCount',fmtCount(catalog.lastVerifiedPriceUpdateCount));
+    const now=Date.now();
+    const fresh=catalog.products.filter(p=>{const t=Date.parse(p.priceCheckedAt);return Number.isFinite(t)&&t<=now&&now-t<86400000;}).length;
+    put('freshPrices',fmtCount(fresh)+' / '+fmtCount(catalog.products.length));
     $('generatedAt').textContent=fmtDate(catalog.generatedAt);
     $('productCount').textContent=products.length.toLocaleString('ja-JP')+' 件';
     $('imageCount').textContent=products.filter(p=>p&&p.image).length.toLocaleString('ja-JP')+' 件';
