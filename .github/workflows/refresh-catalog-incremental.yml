@@ -2,6 +2,8 @@ name: Update Francfranc catalog in small batches
 on:
   schedule:
     - cron: '7,37 * * * *' # 48 half-hour slots across 24 hours JST
+  issues:
+    types: [edited]
   pull_request:
     paths:
       - 'scripts/*catalog-incremental*.mjs'
@@ -13,12 +15,13 @@ on:
 # Hold one lock across collection AND checkpoint publication. PRs run
 # offline in a separate group; delayed scheduled runs never overlap.
 concurrency:
-  group: ${{ github.event_name == 'schedule' && 'refresh-francfranc-catalog' || format('incremental-verify-{0}', github.ref) }}
+  group: ${{ (github.event_name == 'schedule' || (github.event_name == 'issues' && github.event.action == 'edited' && github.event.issue.number == 70 && github.event.issue.id == 7326013764 && github.event.sender.id == 226241167 && github.event.changes.body.from != null)) && 'refresh-francfranc-catalog' || format('incremental-verify-{0}', github.ref) }}
   cancel-in-progress: false
 permissions:
   contents: read
 jobs:
   verify:
+    if: github.event_name == 'schedule' || github.event_name == 'pull_request' || (github.event_name == 'issues' && github.event.action == 'edited' && github.event.issue.number == 70 && github.event.issue.id == 7326013764 && github.event.sender.id == 226241167 && github.event.changes.body.from != null)
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
@@ -30,6 +33,7 @@ jobs:
           node-version: '22'
       - run: node scripts/test-catalog-incremental.mjs
       - run: node scripts/test-catalog-incremental-night.mjs
+      - run: node scripts/test-catalog-incremental-recovery.mjs
       - run: node scripts/build-catalog.mjs --self-test
       - run: node scripts/test-storage-size-core.mjs
       - run: node scripts/test-app-safety.mjs
@@ -37,7 +41,7 @@ jobs:
       - run: node scripts/apply-verified-catalog-additions.mjs --self-test
       - run: node scripts/stage-verified-catalog-additions.mjs --self-test
   collect:
-    if: github.event_name == 'schedule' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'schedule' || github.event_name == 'issues') && github.ref == 'refs/heads/main'
     needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -58,6 +62,14 @@ jobs:
           set -euo pipefail
           if [ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$GITHUB_SHA" ]; then
             echo "A newer main exists; wait for the next scheduled run."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Backup signal is accepted only from the exact owner/edit, only
+          # while fresh, and only if the last collection is overdue. It does
+          # not replace the common budget, cooldown or publication checks.
+          if [ "$GITHUB_EVENT_NAME" = issues ] && ! node scripts/catalog-incremental-recovery.mjs; then
+            echo "Recovery signal is not eligible; skipping official requests."
             echo "ok=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -92,7 +104,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   publish:
-    if: github.event_name == 'schedule' && github.ref == 'refs/heads/main' && (needs.collect.outputs.current == 'true' || needs.collect.outputs.repair == 'true')
+    if: (github.event_name == 'schedule' || github.event_name == 'issues') && github.ref == 'refs/heads/main' && (needs.collect.outputs.current == 'true' || needs.collect.outputs.repair == 'true')
     needs: collect
     runs-on: ubuntu-latest
     timeout-minutes: 12
