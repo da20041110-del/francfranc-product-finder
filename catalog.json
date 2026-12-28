@@ -2,7 +2,7 @@
   "generatedAt": "2026-12-14T09:05:56.397Z",
   "source": "Francfranc公式商品ページ（定期更新 + 品番照合済み追加候補）",
   "attempted": 3785,
-  "found": 6969,
+  "found": 6970,
   "uniqueProductPagesFound": 6952,
   "visibleLabelCodeCount": 6952,
   "structuredSkuCodeCount": 0,
@@ -6113,7 +6113,7 @@
     },
     {
       "title": "汁椀 灰 L グレー",
-      "price": "1000",
+      "price": "800",
       "currency": "JPY",
       "image": "https://francfranc.com/cdn/shop/products/1101170018204_M_1200x1200.jpg?v=1579158794",
       "imageSource": "visible_code_filename",
@@ -6131,11 +6131,12 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:02:19.335Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "汁椀 溜 L ブラック",
-      "price": "1000",
+      "price": "800",
       "currency": "JPY",
       "image": "https://francfranc.com/cdn/shop/products/1101170018006_M_1200x1200.jpg?v=1579158793",
       "imageSource": "visible_code_filename",
@@ -6153,7 +6154,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:02:19.425Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "木目汁椀 小",
@@ -10686,7 +10688,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:04:20.716Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "トリア プレート",
@@ -14628,7 +14631,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:06:01.704Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "グラーシュ カーテン H1330×W1000 ホワイト（レース/既製）",
@@ -20091,7 +20095,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:08:19.215Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "フラワーアップリケ クッションカバー 450×450 アイボリー（028）",
@@ -20113,7 +20118,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:08:19.487Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "シャイニーフラワー クッションカバー 450×450 ホワイト×ブルー（098）",
@@ -20135,7 +20141,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:08:19.922Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "クラシックフラワー まくらカバー 700×500 グレー",
@@ -26827,7 +26834,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:11:10.810Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "チェックギャザー クッションカバー 450×450",
@@ -43909,7 +43917,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:18:29.667Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "フルーロン カフェセット",
@@ -44309,7 +44318,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:18:40.879Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "フルーロン マグ",
@@ -44353,7 +44363,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:18:41.678Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "トリベット カーブ アイボリー",
@@ -44685,7 +44696,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:18:49.793Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "ストーナ プレート ラウンド LL",
@@ -44796,7 +44808,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:18:52.390Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "先端が浮くシリコーン トング",
@@ -44907,7 +44920,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:18:55.285Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "モヘアライクステッチ クッションカバー 45×45 グレージュ（075）",
@@ -44929,7 +44943,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:18:55.498Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "フリルチェック クッションカバー 45×45",
@@ -44973,7 +44988,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:18:56.821Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "チャンキーニット クッションカバー 25×40 マルチ（105）",
@@ -44995,7 +45011,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:18:57.019Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "ダイアウィーブ クッションカバー 45×45 オレンジ（107）",
@@ -45017,7 +45034,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:18:57.988Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "ファー クッションカバー 450×450 ブラウン（K-023）",
@@ -45039,7 +45057,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:18:58.503Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "チュールフリル クッションカバー 45×45 グレー（025）",
@@ -45061,7 +45080,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:18:58.636Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "ウィーブチェック クッションカバー 45×45",
@@ -45083,7 +45103,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:18:59.638Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "ドローイングアップリケ クッションカバー 45×45 マルチ（108）",
@@ -45105,7 +45126,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:19:00.142Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "ベルベットウィンドウペン クッションカバー 45×45",
@@ -45127,7 +45149,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:19:00.202Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "ファー クッションカバー 450×450 ベージュ（G-017）",
@@ -45149,7 +45172,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:19:01.196Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "JQフラワー  クッションカバー 45×45 ブルー（B040）",
@@ -45171,7 +45195,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:19:01.652Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "ファー クッションカバー 600×600 ベージュ（G-097）",
@@ -45193,7 +45218,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:19:01.812Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "JQレオパード クッションカバー 45×45",
@@ -45215,7 +45241,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:19:02.756Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "タフトドローイング クッションカバー 45×45",
@@ -45237,7 +45264,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:19:03.207Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "ファー  クッションカバー 45×45 ライトイエロー（O-067）",
@@ -45259,7 +45287,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:19:03.351Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "ファー クッションカバー 450×450 ベージュ（D-006）",
@@ -45281,7 +45310,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:19:04.355Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "ファー クッションカバー 450×450 ブラウン（G-045）",
@@ -45303,7 +45333,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:19:04.708Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "モヘアライクツイード クッションカバー 45×45 ピンク（102）",
@@ -45325,7 +45356,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:19:04.839Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "WARMY ポコモコファー 掛け布団カバー シングル",
@@ -45391,7 +45423,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:19:07.531Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "WARMY ハート 掛け布団カバー ダブル ブルー",
@@ -45501,7 +45534,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:19:09.701Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "WARMY プードル×ボア 掛け布団カバー ダブル アイボリー",
@@ -45567,7 +45601,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:19:11.295Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "WARMY プードル×ボア 掛け布団カバー セミダブル アイボリー",
@@ -55757,7 +55792,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:23:31.419Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "EMBフラワー クッションカバー 450×450 ブルー（A-020）",
@@ -56373,7 +56409,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:23:46.989Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "スパンコールフラワー クッションカバー 450×450 マルチ（050）",
@@ -64663,7 +64700,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:27:19.185Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "ストライプステッチ クッションカバー 450×450 パープル×オレンジ",
@@ -64707,7 +64745,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:27:20.304Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "【2026年モデル】ふわろ 冷感まくらカバー フリル",
@@ -64751,7 +64790,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:27:22.259Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "リネンライン クッションカバー 450×450 オレンジ",
@@ -64861,7 +64901,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:27:25.174Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T16:55:33.360Z"
     },
     {
       "title": "ブロックプリント クッションカバー 450×450",
@@ -169133,10 +169174,32 @@
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-28T07:11:27.973Z",
       "verifiedCode": true
+    },
+    {
+      "title": "汁椀 S",
+      "price": "800",
+      "currency": "JPY",
+      "image": "https://francfranc.com/cdn/shop/products/1101170017702_M_1200x1200.jpg?v=1579158798",
+      "imageSource": "visible_code_filename",
+      "imageStatus": "matched_visible_code",
+      "variantImageCandidatesCount": 3,
+      "url": "https://francfranc.com/products/1101170017702",
+      "urlItemCode": "1101170017702",
+      "itemCode": "1101170017702",
+      "detectedItemCode": "1101170017702",
+      "itemCodeSource": "visible_label",
+      "visibleCodeCandidates": [
+        "1101170017702"
+      ],
+      "codeStatus": "normal",
+      "urlCodeMismatch": false,
+      "source": "Francfranc公式商品ページ",
+      "checkedAt": "2026-12-28T16:46:21.058Z",
+      "verifiedCode": true
     }
   ],
-  "lastVerifiedAdditionAt": "2026-12-28T07:16:55.659Z",
-  "lastVerifiedAdditionCount": 4,
-  "lastVerifiedPriceUpdateAt": "2026-12-28T12:52:34.321Z",
+  "lastVerifiedAdditionAt": "2026-12-28T16:55:33.360Z",
+  "lastVerifiedAdditionCount": 1,
+  "lastVerifiedPriceUpdateAt": "2026-12-28T16:55:33.360Z",
   "lastVerifiedPriceUpdateCount": 2
 }
