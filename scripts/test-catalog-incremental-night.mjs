@@ -66,20 +66,27 @@ const base=JSON.parse(fs.readFileSync('catalog.json')),features=JSON.parse(fs.re
 const chosen=base.products.filter(p=>p.verifiedCode&&p.itemCodeSource==='visible_label'&&p.currency==='JPY'&&p.imageStatus==='matched_visible_code'&&p.url==='https://francfranc.com/products/'+p.itemCode&&/^[1-9]\d{0,6}$/.test(p.price)).slice(0,3);
 assert.equal(chosen.length,3);
 base.products=chosen;
-const before={...emptyState(),listAt:start-H,urls:Object.fromEntries(chosen.slice(0,2).map(p=>[p.url,start-H]))};
-let time=start+7*M;const batch=nextNightRun(before,time),sha='b'.repeat(40),calls=[];
+// Use a simulated cycle strictly after the most recent verified baseline.
+// The scheduling geometry above remains fixed; this fixture must not age
+// out when a real collection publishes new products.
+const baselineTime=Math.max(Date.parse(base.generatedAt),Date.parse(base.lastVerifiedAdditionAt||base.generatedAt));
+assert(Number.isFinite(baselineTime));
+const integrationStart=nightWindow(baselineTime).start+24*H;
+assert(integrationStart>baselineTime);
+const before={...emptyState(),listAt:integrationStart-H,urls:Object.fromEntries(chosen.slice(0,2).map(p=>[p.url,integrationStart-H]))};
+let time=integrationStart+7*M;const batch=nextNightRun(before,time),sha='b'.repeat(40),calls=[];
 const proof=await collect({state:before,base,features,baseCommit:sha,now:()=>time,night:batch,size:()=>{},extract:()=>{throw Error('no image download')},
  request:async url=>{calls.push(url);time+=10;return{status:200,text:url}},
  parse:(url)=>{const i=chosen.findIndex(p=>p.url===url),p=chosen[i];return[{...p,checkedAt:new Date(time).toISOString(),price:i===1?(p.price==='999'?'998':'999'):p.price}]},
  priceEvidence:(_text,p)=>p.itemCode!==chosen[2].itemCode});
-assert.equal(calls.length,3);assert.equal(proof.report.variantPricePages,1);assert.equal(proof.state.variantPriceSeen[chosen[2].url]>start,true);assert.equal(proof.state.seen[chosen[2].url],undefined);assert.equal(proof.prices.length,1);assert.equal(proof.priceChecks.length,1);
+assert.equal(calls.length,3);assert.equal(proof.report.variantPricePages,1);assert.equal(proof.state.variantPriceSeen[chosen[2].url]>integrationStart,true);assert.equal(proof.state.seen[chosen[2].url],undefined);assert.equal(proof.prices.length,1);assert.equal(proof.priceChecks.length,1);
 const result=buildRelease(base,features,{rows:[]},proof,sha,time,before);
 assert.equal(result.catalog.products.find(p=>p.itemCode===chosen[0].itemCode).priceCheckedAt,proof.sourceGeneratedAt);
 assert.equal(result.catalog.products.find(p=>p.itemCode===chosen[1].itemCode).priceCheckedAt,proof.sourceGeneratedAt);
 assert.deepEqual(result.catalog.products.find(p=>p.itemCode===chosen[2].itemCode),chosen[2]);
 assert.throws(()=>buildRelease(base,features,{rows:[]},{...proof,night:{...batch,pageLimit:200}},sha,time,before));
 assert.throws(()=>buildRelease(base,features,{rows:[]},{...proof,priceChecks:[{...proof.priceChecks[0],exactOfferPos:chosen[2].itemCode}]},sha,time,before));
-time=start+7*M;
+time=integrationStart+7*M;
 const priceOnlyProof=await collect({state:before,base,features,baseCommit:sha,now:()=>time,night:batch,size:()=>{},extract:()=>{throw Error('no images')},
  request:async url=>{time+=10;return{status:200,text:url}},parse:url=>[{...chosen.find(p=>p.url===url),checkedAt:new Date(time).toISOString()}],
  priceEvidence:(_text,p)=>p.itemCode===chosen[2].itemCode});
@@ -87,7 +94,7 @@ assert.equal(priceOnlyProof.priceChecks.length,1);
 assert.equal(buildRelease(base,features,{rows:[]},priceOnlyProof,sha,time,before).catalog.products[2].priceCheckedAt,priceOnlyProof.sourceGeneratedAt);
 // Actual cycle boundary guard: no fetch starts near 21:00, even within a batch
 // that started in its final slot.
-time=start+23*H+29*M;const last=nextNightRun(before,time);let count=0;
-const endProof=await collect({state:before,base,features,baseCommit:sha,now:()=>time,night:last,size:()=>{},extract:()=>{},request:async()=>{count++;time=start+24*H-1000;return{status:404}},parse:()=>[]});
+time=integrationStart+23*H+29*M;const last=nextNightRun(before,time);let count=0;
+const endProof=await collect({state:before,base,features,baseCommit:sha,now:()=>time,night:last,size:()=>{},extract:()=>{},request:async()=>{count++;time=integrationStart+24*H-1000;return{status:404}},parse:()=>[]});
 assert.equal(count,1);assert.equal(endProof.report.stop,'night_end');
 console.log('Daily tests: JST cycle, 48 slots, paced budget, legacy migration, staged ramp, no catch-up, budget, cooldown, 3,785 distinct pages, exact price confirmation and ending guard passed.');
