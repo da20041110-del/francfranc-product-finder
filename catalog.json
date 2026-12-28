@@ -2,7 +2,7 @@
   "generatedAt": "2026-12-14T09:05:56.397Z",
   "source": "Francfranc公式商品ページ（定期更新 + 品番照合済み追加候補）",
   "attempted": 3785,
-  "found": 6965,
+  "found": 6969,
   "uniqueProductPagesFound": 6952,
   "visibleLabelCodeCount": 6952,
   "structuredSkuCodeCount": 0,
@@ -62993,7 +62993,7 @@
     },
     {
       "title": "ロンダ プレート M",
-      "price": "1400",
+      "price": "1120",
       "currency": "JPY",
       "image": "https://francfranc.com/cdn/shop/files/1101090080671_d1.jpg?v=1768469005",
       "imageSource": "visible_code_filename",
@@ -63011,7 +63011,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:26:39.112Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T07:16:55.659Z"
     },
     {
       "title": "仕切りプレート 2連",
@@ -63165,7 +63166,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:26:42.956Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T07:16:55.659Z"
     },
     {
       "title": "ペアギフト 箸＆箸置きセット",
@@ -63279,7 +63281,7 @@
     },
     {
       "title": "ロンダ ボウル L",
-      "price": "1600",
+      "price": "1280",
       "currency": "JPY",
       "image": "https://francfranc.com/cdn/shop/files/1101090080695_d1.jpg?v=1768469004",
       "imageSource": "visible_code_filename",
@@ -63297,7 +63299,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:26:46.084Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T07:16:55.659Z"
     },
     {
       "title": "リネア ティーポット",
@@ -63319,7 +63322,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:26:46.936Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T07:16:55.659Z"
     },
     {
       "title": "リネア オーバルプレート",
@@ -63341,7 +63345,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:26:47.402Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T07:16:55.659Z"
     },
     {
       "title": "ハンドペイント プレート チェック L",
@@ -63385,7 +63390,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:26:48.685Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T07:16:55.659Z"
     },
     {
       "title": "ハンドペイント プレート S",
@@ -63411,7 +63417,7 @@
     },
     {
       "title": "ロンダ プレート S",
-      "price": "1000",
+      "price": "800",
       "currency": "JPY",
       "image": "https://francfranc.com/cdn/shop/files/1101090080664_d1.jpg?v=1768469004",
       "imageSource": "visible_code_filename",
@@ -63429,7 +63435,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:26:49.327Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T07:16:55.659Z"
     },
     {
       "title": "クリアハンドル ディナーフォーク",
@@ -63583,7 +63590,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:26:53.471Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T07:16:55.659Z"
     },
     {
       "title": "クリアハンドル ディナースプーン",
@@ -63627,7 +63635,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:26:54.268Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T07:16:55.659Z"
     },
     {
       "title": "クラック ボウル M",
@@ -63649,7 +63658,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:26:55.134Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T07:16:55.659Z"
     },
     {
       "title": "クリアハンドル ケーキフォーク",
@@ -63803,7 +63813,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:26:59.011Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T07:16:55.659Z"
     },
     {
       "title": "フラワー ミニ ボウル",
@@ -64023,7 +64034,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:27:04.181Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T07:16:55.659Z"
     },
     {
       "title": "リネア マグ",
@@ -64045,7 +64057,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:27:05.112Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T07:16:55.659Z"
     },
     {
       "title": "クラシックローズ マグ",
@@ -64111,7 +64124,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:27:06.736Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T07:16:55.659Z"
     },
     {
       "title": "ルースト サーモタンブラー",
@@ -64177,7 +64191,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:27:08.756Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T07:16:55.659Z"
     },
     {
       "title": "GS ペアタンブラー",
@@ -64221,7 +64236,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:27:09.912Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T07:16:55.659Z"
     },
     {
       "title": "リネア プレート L",
@@ -64243,7 +64259,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:27:10.360Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T07:16:55.659Z"
     },
     {
       "title": "フラワー ミニ 丼ぶり",
@@ -64291,7 +64308,7 @@
     },
     {
       "title": "ロンダ ディーププレート L",
-      "price": "1600",
+      "price": "1280",
       "currency": "JPY",
       "image": "https://francfranc.com/cdn/shop/files/1101090080688_d1.jpg?v=1768469005",
       "imageSource": "visible_code_filename",
@@ -64309,7 +64326,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:27:11.958Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-28T07:16:55.659Z"
     },
     {
       "title": "キャンディー 箸置き",
@@ -168999,10 +169017,98 @@
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-19T22:02:00.896Z",
       "verifiedCode": true
+    },
+    {
+      "title": "ハレとケ 萬古焼 ごはん鍋 三合炊き ホワイト",
+      "price": "4620",
+      "currency": "JPY",
+      "image": "https://francfranc.com/cdn/shop/files/1101020050781_d1.jpg?v=1689933857",
+      "imageSource": "visible_code_filename",
+      "imageStatus": "matched_visible_code",
+      "variantImageCandidatesCount": 15,
+      "url": "https://francfranc.com/products/1101020050781",
+      "urlItemCode": "1101020050781",
+      "itemCode": "1101020050781",
+      "detectedItemCode": "1101020050781",
+      "itemCodeSource": "visible_label",
+      "visibleCodeCandidates": [
+        "1101020050781"
+      ],
+      "codeStatus": "normal",
+      "urlCodeMismatch": false,
+      "source": "Francfranc公式商品ページ",
+      "checkedAt": "2026-12-28T07:10:39.304Z",
+      "verifiedCode": true
+    },
+    {
+      "title": "シリコーンターナー ブラック",
+      "price": "1024",
+      "currency": "JPY",
+      "image": "https://francfranc.com/cdn/shop/products/1101020110409_A_1200x1200.jpg?v=1579159492",
+      "imageSource": "visible_code_filename",
+      "imageStatus": "matched_visible_code",
+      "variantImageCandidatesCount": 3,
+      "url": "https://francfranc.com/products/1101020110409",
+      "urlItemCode": "1101020110409",
+      "itemCode": "1101020110409",
+      "detectedItemCode": "1101020110409",
+      "itemCodeSource": "visible_label",
+      "visibleCodeCandidates": [
+        "1101020110409"
+      ],
+      "codeStatus": "normal",
+      "urlCodeMismatch": false,
+      "source": "Francfranc公式商品ページ",
+      "checkedAt": "2026-12-28T07:10:55.788Z",
+      "verifiedCode": true
+    },
+    {
+      "title": "シリコーンヘラ ブラック",
+      "price": "1024",
+      "currency": "JPY",
+      "image": "https://francfranc.com/cdn/shop/products/1101020110508_A_1200x1200.jpg?v=1579159493",
+      "imageSource": "visible_code_filename",
+      "imageStatus": "matched_visible_code",
+      "variantImageCandidatesCount": 5,
+      "url": "https://francfranc.com/products/1101020110508",
+      "urlItemCode": "1101020110508",
+      "itemCode": "1101020110508",
+      "detectedItemCode": "1101020110508",
+      "itemCodeSource": "visible_label",
+      "visibleCodeCandidates": [
+        "1101020110508"
+      ],
+      "codeStatus": "normal",
+      "urlCodeMismatch": false,
+      "source": "Francfranc公式商品ページ",
+      "checkedAt": "2026-12-28T07:11:11.288Z",
+      "verifiedCode": true
+    },
+    {
+      "title": "シリコーンスプーン ブラック",
+      "price": "1024",
+      "currency": "JPY",
+      "image": "https://francfranc.com/cdn/shop/products/1101020110607_A_1200x1200.jpg?v=1579159494",
+      "imageSource": "visible_code_filename",
+      "imageStatus": "matched_visible_code",
+      "variantImageCandidatesCount": 5,
+      "url": "https://francfranc.com/products/1101020110607",
+      "urlItemCode": "1101020110607",
+      "itemCode": "1101020110607",
+      "detectedItemCode": "1101020110607",
+      "itemCodeSource": "visible_label",
+      "visibleCodeCandidates": [
+        "1101020110607"
+      ],
+      "codeStatus": "normal",
+      "urlCodeMismatch": false,
+      "source": "Francfranc公式商品ページ",
+      "checkedAt": "2026-12-28T07:11:27.973Z",
+      "verifiedCode": true
     }
   ],
-  "lastVerifiedAdditionAt": "2026-12-19T22:29:27.001Z",
-  "lastVerifiedAdditionCount": 13,
-  "lastVerifiedPriceUpdateAt": "2026-12-26T13:32:06.013Z",
-  "lastVerifiedPriceUpdateCount": 2
+  "lastVerifiedAdditionAt": "2026-12-28T07:16:55.659Z",
+  "lastVerifiedAdditionCount": 4,
+  "lastVerifiedPriceUpdateAt": "2026-12-28T07:16:55.659Z",
+  "lastVerifiedPriceUpdateCount": 4
 }
