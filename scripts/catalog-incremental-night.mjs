@@ -1,18 +1,20 @@
 import assert from 'node:assert/strict';
 export const NIGHT_LEVELS=[48,72,108,160,200];
 export const NIGHT_REQUEST_LIMIT=4800;
+// Keep the persisted night key and 21:00 JST cycle anchor for migration.
+// A 24-hour cycle earns up to 100 requests per elapsed half-hour slot.
+export const DAILY_SLOT_REQUESTS=100;
 export const NIGHT_GAP=8000;
 const HOUR=3600000,HALF=30*60000,DAY=24*HOUR;
 export function nightWindow(now){
  const jst=new Date(now+9*HOUR),hour=jst.getUTCHours();
- if(hour>=9&&hour<21)return null;
  const day=Date.UTC(jst.getUTCFullYear(),jst.getUTCMonth(),jst.getUTCDate());
- const start=day+12*HOUR-(hour<9?DAY:0);
- return {start,end:start+12*HOUR,slot:Math.floor((now-start)/HALF)};
+ const start=day+12*HOUR-(hour<21?DAY:0);
+ return {start,end:start+DAY,slot:Math.floor((now-start)/HALF)};
 }
 export function validateNight(n){
  if(n===undefined)return;
- assert(n&&Number.isSafeInteger(n.start)&&n.start>=0&&Number.isSafeInteger(n.lastStart)&&n.lastStart>=n.start&&n.lastStart<n.start+12*HOUR);
+ assert(n&&Number.isSafeInteger(n.start)&&n.start>=0&&Number.isSafeInteger(n.lastStart)&&n.lastStart>=n.start&&n.lastStart<n.start+DAY);
  assert(nightWindow(n.lastStart)?.start===n.start);
  assert(Number.isSafeInteger(n.requests)&&n.requests>=0&&n.requests<=NIGHT_REQUEST_LIMIT);
  assert(Number.isSafeInteger(n.level)&&n.level>=0&&n.level<NIGHT_LEVELS.length);
@@ -24,11 +26,15 @@ export function nextNightRun(state,now){
  if(!window||state.blockedUntil>now||now+30000>=window.end)return null;
  const previous=state.night;
  // No catching up on late schedules or overlapping bursts. A new window
- // inherits the last demonstrated level, but not the prior night's budget.
+ // inherits the last demonstrated level, but not the prior cycle's budget.
  if(previous&&(now-previous.lastStart<25*60000||(previous.start===window.start&&nightWindow(previous.lastStart).slot===window.slot)))return null;
  const used=previous?.start===window.start?previous.requests:0;
  const level=previous?.level??0;
- const requestLimit=Math.min(NIGHT_LEVELS[level]+12,NIGHT_REQUEST_LIMIT-used);
+ // Release only the elapsed-slot share of the budget, including existing
+ // overnight usage on the first day after migration. Unused shares can
+ // carry forward within the cycle, but never cause extra or overlapping batches.
+ const available=Math.min(NIGHT_REQUEST_LIMIT,(window.slot+1)*DAILY_SLOT_REQUESTS)-used;
+ const requestLimit=Math.min(NIGHT_LEVELS[level]+12,available);
  if(requestLimit<=0)return null;
  return {...window,startedAt:now,used,level,streak:previous?.streak??0,
   pageLimit:Math.min(NIGHT_LEVELS[level],requestLimit),requestLimit};
