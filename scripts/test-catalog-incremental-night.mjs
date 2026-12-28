@@ -4,41 +4,59 @@ import {nightWindow,nextNightRun,finishNight,nightPages,NIGHT_LEVELS,NIGHT_REQUE
 import {collect,buildRelease,emptyState} from './catalog-incremental-core.mjs';
 const start=Date.parse('2026-12-27T12:00:00Z'); // 21:00 JST
 const H=3600000,M=60000;
-assert.equal(nightWindow(start-1),null);
+assert.equal(nightWindow(start-1).start,start-24*H);
 assert.equal(nightWindow(start).start,start);
 assert.equal(nightWindow(start+11*H+59*M).slot,23);
-assert.equal(nightWindow(start+12*H),null);
-assert.equal(nextNightRun(emptyState(),start+12*H-1000),null);
+assert.equal(nightWindow(start+12*H).slot,24); // 09:00 JST, now eligible
+assert.equal(nightWindow(start+23*H+59*M).slot,47);
+assert.equal(nightWindow(start+24*H).start,start+24*H);
+assert.equal(nextNightRun(emptyState(),start+24*H-1000),null);
 assert.equal(nextNightRun({...emptyState(),blockedUntil:start+H},start),null);
 assert.equal(NIGHT_GAP,8000);
 let state=emptyState(),limits=[];
-for(let i=0;i<24;i++){
+for(let i=0;i<48;i++){
  const batch=nextNightRun(state,start+i*30*M+7*M);assert(batch);
  limits.push(batch.pageLimit);
  state.night=finishNight(batch,{pages:batch.pageLimit,requests:batch.pageLimit,stop:''});
  assert.equal(nextNightRun(state,batch.startedAt+M),null);
+ assert(state.night.requests<=Math.min(NIGHT_REQUEST_LIMIT,(i+1)*100));
 }
-assert.deepEqual(limits.slice(0,20),NIGHT_LEVELS.flatMap(n=>Array(4).fill(n)));
-assert(state.night.requests<=NIGHT_REQUEST_LIMIT);
+assert.deepEqual(limits.slice(0,16),NIGHT_LEVELS.slice(0,4).flatMap(n=>Array(4).fill(n)));
+assert.equal(state.night.requests,NIGHT_REQUEST_LIMIT);
 assert.equal(state.night.level,4);
-assert.equal(nextNightRun(state,start+12*H),null);
-let next=nextNightRun(state,start+24*H);
-assert.equal(next.pageLimit,200);assert.equal(next.used,0);
+assert.equal(nextNightRun(state,start+24*H-1000),null);
+let next=nextNightRun(state,start+24*H+7*M);
+assert.equal(next.pageLimit,100);assert.equal(next.used,0); // budget distributed, not reset to full 4800
 const stopped=finishNight(next,{pages:1,requests:1,stop:'HTTP_429'});
 assert.equal(stopped.level,3);assert.equal(stopped.streak,0);
 assert.equal(nextNightRun({...state,night:stopped,blockedUntil:next.startedAt+24*H},next.startedAt+H),null);
-const almost={...state,night:{start,lastStart:start,requests:4795,level:4,streak:0}};
-assert.equal(nextNightRun(almost,start+H).requestLimit,5);
-assert.equal(nextNightRun({...almost,night:{...almost.night,requests:4800}},start+H),null);
-// Mature level: all 3,785 discovered pages exactly once inside 24 nominal slots;
+assert.equal(nextNightRun({...state,night:stopped,blockedUntil:next.startedAt+24*H},next.startedAt+23*H),null);
+const almost={...state,night:{start,lastStart:start+23*H,requests:4795,level:4,streak:0}};
+assert.equal(nextNightRun(almost,start+23*H+37*M).requestLimit,5);
+assert.equal(nextNightRun({...almost,night:{...almost.night,requests:4800}},start+23*H+37*M),null);
+// Existing overnight progress is retained on first daytime use; no reset at 09:00.
+const legacy={...emptyState(),night:{start,lastStart:start+10*H,requests:96,level:0,streak:2}};
+let dayBatch=nextNightRun(legacy,start+13*H+7*M);
+assert.equal(dayBatch.start,start);assert.equal(dayBatch.used,96);assert.equal(dayBatch.streak,2);assert.equal(dayBatch.pageLimit,48);
+assert.equal(finishNight(dayBatch,{pages:48,requests:48,stop:''}).requests,144);
+// Missed slots accumulate budget, but a delayed batch is still bounded and
+// never permits repeated collection in the same slot or within 25 minutes.
+const delayed={...emptyState(),night:{start,lastStart:start+7*M,requests:100,level:4,streak:0}};
+const delayedRun=nextNightRun(delayed,start+3*H+23*M);
+assert.equal(delayedRun.pageLimit,200);assert.equal(delayedRun.requestLimit,212);
+const afterDelay={...delayed,night:finishNight(delayedRun,{pages:200,requests:212,stop:''})};
+assert.equal(nextNightRun(afterDelay,start+3*H+37*M),null);
+assert.equal(nextNightRun(afterDelay,start+3*H+29*M),null);
+// Mature level: 3,785 discovered pages exactly once in 48 nominal slots;
 // real delays, pending URLs, rate limits, images, and sitemap work can reduce this.
 const urls=Object.fromEntries(Array.from({length:3785},(_,i)=>['https://francfranc.com/products/mock-'+i,start-i]));
 state={...emptyState(),listAt:start-H,urls,night:{start:start-24*H,lastStart:start-24*H+H,requests:4800,level:4,streak:0}};
-for(let i=0;i<24;i++){
- const batch=nextNightRun(state,start+i*30*M+7*M);assert(batch);
+for(let i=0;i<48;i++){
+ const batch=nextNightRun(state,start+i*30*M+7*M);if(!batch)continue;
  const pages=nightPages(state,batch);
  for(const page of pages){assert(!state.seen[page]);state.seen[page]=batch.startedAt;}
  state.night=finishNight(batch,{pages:pages.length,requests:pages.length,stop:''});
+ assert(state.night.requests<=Math.min(NIGHT_REQUEST_LIMIT,(i+1)*100));
 }
 assert.equal(Object.keys(state.seen).length,3785);
 const prioritize={urls:{a:start-5,b:start-2,c:start-1},seen:{a:0,b:start+1,c:0},pending:{c:start+2*H}};
@@ -67,9 +85,9 @@ const priceOnlyProof=await collect({state:before,base,features,baseCommit:sha,no
  priceEvidence:(_text,p)=>p.itemCode===chosen[2].itemCode});
 assert.equal(priceOnlyProof.priceChecks.length,1);
 assert.equal(buildRelease(base,features,{rows:[]},priceOnlyProof,sha,time,before).catalog.products[2].priceCheckedAt,priceOnlyProof.sourceGeneratedAt);
-// Actual closing-time guard: no fetch starts near 09:00, even within a batch
+// Actual cycle boundary guard: no fetch starts near 21:00, even within a batch
 // that started in its final slot.
-time=start+11*H+29*M;const last=nextNightRun(before,time);let count=0;
-const endProof=await collect({state:before,base,features,baseCommit:sha,now:()=>time,night:last,size:()=>{},extract:()=>{},request:async()=>{count++;time=start+12*H-1000;return{status:404}},parse:()=>[]});
+time=start+23*H+29*M;const last=nextNightRun(before,time);let count=0;
+const endProof=await collect({state:before,base,features,baseCommit:sha,now:()=>time,night:last,size:()=>{},extract:()=>{},request:async()=>{count++;time=start+24*H-1000;return{status:404}},parse:()=>[]});
 assert.equal(count,1);assert.equal(endProof.report.stop,'night_end');
-console.log('Nightly tests: JST bounds, 24 slots, staged ramp, no catch-up, budget, cooldown, 3,785 distinct pages, exact price confirmation and ending guard passed.');
+console.log('Daily tests: JST cycle, 48 slots, paced budget, legacy migration, staged ramp, no catch-up, budget, cooldown, 3,785 distinct pages, exact price confirmation and ending guard passed.');

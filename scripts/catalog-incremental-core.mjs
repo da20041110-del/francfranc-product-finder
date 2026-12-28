@@ -218,10 +218,10 @@ export async function collect({state,base,features,baseCommit,request,parse,pric
         p.url===ORIGIN+'/products/'+pos&&sizeTargets.has(p.url)&&!Object.hasOwn(scanUrls,p.url))sizeOnly.add(p.url);
     }
   }
-  // In the overnight price-first pass, each listed page is visited at most
-  // once per night. Only spare capacity after listed pages goes to size-only POS.
+  // In the 24-hour price-first pass, each listed page is visited at most
+  // once per 24-hour cycle. Only spare capacity after listed pages goes to size-only POS.
   const nightlyPages=night?nightPages(scanPlan,night):null;
-  // Spare nightly slots can revisit previously verified, exact canonical
+  // Spare daily slots can revisit previously verified, exact canonical
   // variant URLs that are not in the sitemap. This is price/size evidence
   // only, not listing discovery; redirects are never followed.
   const priceOnly=new Set();

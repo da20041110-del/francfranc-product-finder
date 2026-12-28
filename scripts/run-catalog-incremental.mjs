@@ -19,7 +19,7 @@ const now=Date.now;
 if(mode==='collect'){
   const state=await json(stateFile,emptyState());
   const night=nextNightRun(state,now());
-  assert(night,'No eligible overnight batch; skip before any official request.');
+  assert(night,'No eligible daily batch; skip before any official request.');
   let sizeTargets=new Map();
   try{sizeTargets=buildSizeTargets(base,await json("data/size-coverage-baseline.json",null),sizes);}
   catch{console.warn("Size coverage unavailable; keep the normal bounded catalog plan.");}
@@ -27,7 +27,7 @@ if(mode==='collect'){
   const request=async(url,kind)=>{
     const gap=Math.max(0,last+NIGHT_GAP-now());
     if(gap)await new Promise(r=>setTimeout(r,gap));
-    assert(now()+20000<night.end,'Overnight collection window ended');
+    assert(now()+20000<night.end,'Daily collection cycle ended');
     last=now();
     const r=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(20000),
       headers:{'user-agent':'FrancfrancProductFinder/0.2 (authorized internal catalog; bounded request rate)',
