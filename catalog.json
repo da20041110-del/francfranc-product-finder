@@ -2,7 +2,7 @@
   "generatedAt": "2026-12-14T09:05:56.397Z",
   "source": "Francfranc公式商品ページ（定期更新 + 品番照合済み追加候補）",
   "attempted": 3785,
-  "found": 6973,
+  "found": 6976,
   "uniqueProductPagesFound": 6952,
   "visibleLabelCodeCount": 6952,
   "structuredSkuCodeCount": 0,
@@ -80972,7 +80972,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:33:52.723Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "スパークル ペンダントランプ シルバー",
@@ -80994,7 +80995,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:33:53.146Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ロックブーケ ペンダントランプ ゴールド",
@@ -81016,7 +81018,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:33:53.392Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "エクラ TVボード エクステンション用パーツ付セット",
@@ -82006,7 +82009,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:34:19.188Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ベロア フリル ランチマット",
@@ -82165,7 +82169,7 @@
     },
     {
       "title": "ベロア フリル テーブルランナー ピンク",
-      "price": "2400",
+      "price": "1920",
       "currency": "JPY",
       "image": "https://francfranc.com/cdn/shop/files/1104010007116_d1.jpg?v=1790924350",
       "imageSource": "visible_code_filename",
@@ -82183,7 +82187,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:34:23.878Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ロッコ 3Dファンヒーター",
@@ -82253,7 +82258,7 @@
     },
     {
       "title": "リューリス ミニ フレグランス ディフューザー",
-      "price": "3980",
+      "price": "2780",
       "currency": "JPY",
       "image": "https://francfranc.com/cdn/shop/files/1105120069094_d1.jpg?v=1790846288",
       "imageSource": "visible_code_filename",
@@ -82271,7 +82276,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:34:25.945Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ポーチ付き コンパクトミラー",
@@ -82755,7 +82761,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:34:38.248Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "【数量限定】2026 クリスマス アドベントカレンダー S （7個入り）",
@@ -82777,7 +82784,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:34:38.509Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "食洗機対応 箸 グラデーショングリッター",
@@ -82887,7 +82895,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:34:41.329Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "LED ウォーターキャンドル",
@@ -82931,7 +82940,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:34:42.105Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ルルム ボディケアギフトセット キャット S レッド",
@@ -82953,7 +82963,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:34:42.895Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ルルム ハンドケアギフトセット ベロア XS ホワイト",
@@ -82975,7 +82986,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:34:43.307Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ルルム ボディケアギフトセット ベロア S ピンク",
@@ -82997,7 +83009,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:34:43.898Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "プチミニョン ハンドクリームセット",
@@ -83085,7 +83098,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:34:46.408Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "プチミニョン ネイルケアセット",
@@ -83239,7 +83253,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:34:50.833Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ウォームフリース カーディガン",
@@ -83437,7 +83452,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:34:55.539Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "フロスト ガラス スープカップ",
@@ -83547,7 +83563,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:34:58.651Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ルルム ハンドケアギフトセットエコファー XS ライトブルー",
@@ -83569,7 +83586,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:34:58.677Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "マイクロファイバー フェイスタオル ソフトウェーブ",
@@ -83860,7 +83878,7 @@
     },
     {
       "title": "リューリス フレグランス ロータリーキャンドル ゴールド（フローラルグリッターの香り）",
-      "price": "3980",
+      "price": "2780",
       "currency": "JPY",
       "image": "https://francfranc.com/cdn/shop/files/1105120069063_d1.jpg?v=1790837478",
       "imageSource": "visible_code_filename",
@@ -83878,11 +83896,12 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:06.872Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "パールリボンシュシュ ライトグリーン",
-      "price": "1600",
+      "price": "1120",
       "currency": "JPY",
       "image": "https://francfranc.com/cdn/shop/files/1106030044911_d1.jpg?v=1790846281",
       "imageSource": "visible_code_filename",
@@ -83900,7 +83919,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:08.143Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ホワイト ドリフト アートボード",
@@ -84054,7 +84074,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:11.596Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ウォーターツリースノー RAINBOW＆WARM",
@@ -84186,7 +84207,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:14.736Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "スノードーム スノーマン S",
@@ -84252,7 +84274,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:16.287Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "スノードーム ツリー XS レッド",
@@ -84274,7 +84297,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:16.372Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "スノードーム ベアー XS",
@@ -84318,7 +84342,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:17.836Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "スノードーム スノーマン XS シルバー",
@@ -84340,7 +84365,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:17.962Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ツリートップ カピススター S クリア",
@@ -84362,7 +84388,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:19.074Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "スノードーム ペンギン XS ゴールド",
@@ -84384,7 +84411,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:19.437Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "デスクトップツリー リボン",
@@ -84428,7 +84456,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:20.654Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ツリートップ スター L ゴールド",
@@ -84450,7 +84479,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:20.973Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ガラスツリー L マルチオーナメント",
@@ -84494,7 +84524,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:22.182Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "レジンオーナメント ロッキングホース",
@@ -84538,7 +84569,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:22.710Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "LED180球付き クリスマスツリー 150cm ダークグリーン",
@@ -84560,7 +84592,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:23.846Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "LED280球付き クリスマスツリー 180cm ダークグリーン",
@@ -84582,7 +84615,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:24.281Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "フェルトオーナメント",
@@ -84626,7 +84660,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:25.401Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ファブリックオーナメント ボール ピンク",
@@ -84648,7 +84683,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:25.883Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "レジンオーナメント ユニコーン",
@@ -84692,7 +84728,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:27.433Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ガラスオーナメント マーメイド",
@@ -84714,7 +84751,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:27.499Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "レジンオーナメント スノーマン ホワイト",
@@ -84736,7 +84774,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:27.533Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ガラスオーナメント プードル",
@@ -84758,7 +84797,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:29.079Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ガラスオーナメント フェザー ロゴ",
@@ -84780,7 +84820,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:29.122Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ビーズオーナメント ハート ピンク",
@@ -84802,7 +84843,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:29.148Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "レジンオーナメント サンタ",
@@ -84846,7 +84888,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:30.800Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ガラスオーナメント ペンダントスター",
@@ -84868,7 +84911,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:30.882Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ガラスオーナメント 指輪",
@@ -84890,7 +84934,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:32.324Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ガラスオーナメント シェル",
@@ -84912,7 +84957,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:32.484Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ガラスオーナメント ドーナツ ピンク",
@@ -84934,7 +84980,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:32.582Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ガラスオーナメント フィッシュ",
@@ -84956,7 +85003,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:33.911Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ガラスオーナメント ネコ 靴下",
@@ -84978,7 +85026,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:34.071Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ガラスオーナメント プレゼントブーツ",
@@ -85000,7 +85049,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:34.153Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ガラスオーナメント ストロベリー レッド",
@@ -85022,7 +85072,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:35.736Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ドアベル リボン",
@@ -85066,7 +85117,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:37.187Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "レジンオーナメント タツノオトシゴ",
@@ -85088,7 +85140,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:37.288Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ガラスオーナメント アイスクリーム",
@@ -85110,7 +85163,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:38.613Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ガラスオーナメント ヒイラギ",
@@ -85132,7 +85186,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:38.707Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ガラスオーナメント ムーン シルバー",
@@ -85154,7 +85209,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:38.872Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ガラスオーナメント ザクロ",
@@ -85176,7 +85232,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:40.155Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "LED130球付き クリスマスツリー スノー 120cm ライトグリーン",
@@ -85198,7 +85255,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:40.341Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "LED130球付き クリスマスツリー ナチュラル 120cm グリーン",
@@ -85220,7 +85278,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:40.551Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ガラスオーナメント スワン",
@@ -85242,7 +85301,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:41.698Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ガラスオーナメント ムーン ゴールド",
@@ -85264,7 +85324,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:41.921Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ガラスオーナメント ウィンター",
@@ -85286,7 +85347,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:42.133Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ガラスオーナメント サンタ ドーム",
@@ -85308,7 +85370,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:43.293Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ガラスオーナメント ケーキ",
@@ -85330,7 +85393,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:43.444Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ガラスオーナメント ヒトデ",
@@ -85352,7 +85416,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:43.667Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "LED280球付き クリスマスツリー ナチュラル 180cm グリーン",
@@ -85374,7 +85439,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:44.887Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ガラスオーナメント ドーナツ ブラウン",
@@ -85396,7 +85462,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:45.071Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ガラスオーナメント エンジェル",
@@ -85418,7 +85485,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:45.255Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "LED180球付き クリスマスツリー ナチュラル 150cm グリーン",
@@ -85440,7 +85508,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:46.441Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "セットオーナメント モチーフ 26個入り",
@@ -85484,7 +85553,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:46.832Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ビジューオーナメント スター",
@@ -85506,7 +85576,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:48.029Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ツリースカート ベロア ギャザー ダークレッド",
@@ -85528,7 +85599,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:48.241Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ガラスオーナメント フィルム クリア",
@@ -85550,7 +85622,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:48.338Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ガラスオーナメント マカロンツリー",
@@ -85572,7 +85645,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:49.595Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "セットオーナメント 6cm 20個入り",
@@ -85616,7 +85690,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:49.930Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "カピスオーナメント スター",
@@ -85660,7 +85735,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:51.408Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "セットオーナメント 4cm 14個入り",
@@ -85726,7 +85802,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:53.006Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "カピスオーナメント フィザリス",
@@ -85814,7 +85891,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:54.623Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "レジンオーナメント ブーツ レッド",
@@ -85858,7 +85936,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:57.229Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "レジンオーナメント ペガサス ホワイト",
@@ -85924,7 +86003,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:35:58.891Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "レジンオーナメント ツリー",
@@ -88124,7 +88204,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:36:53.297Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "クリスマスツリー スターターセット 150cm",
@@ -88234,7 +88315,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:36:56.390Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "パールビジュー イヤリング",
@@ -88256,7 +88338,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:36:56.526Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "3セットリング B",
@@ -88278,7 +88361,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:36:57.600Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "メタルダブルハート イヤリング",
@@ -88300,7 +88384,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:36:57.976Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "フラワーペタル イヤリング",
@@ -88322,7 +88407,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:36:58.100Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "セットイヤカフ B",
@@ -88344,7 +88430,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:36:59.248Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "メタルリボン イヤリング",
@@ -88366,7 +88453,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:36:59.728Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "パールドロップ イヤリング",
@@ -88388,7 +88476,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:36:59.966Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "スイングフラワー イヤリング",
@@ -88432,7 +88521,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:01.231Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "重ねリング&パール イヤリング",
@@ -88454,7 +88544,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:01.549Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "パールリボン ヘアピンセット",
@@ -88476,7 +88567,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:02.412Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "パールボリューム 5セットリング",
@@ -88498,7 +88590,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:02.793Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "クリアリング ピアス",
@@ -88520,7 +88613,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:03.113Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "メタルリボン ピアス",
@@ -88542,7 +88636,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:03.965Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "クリアフラワー ピアス",
@@ -88564,7 +88659,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:04.370Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "フラワー ヘアピンセット B",
@@ -88586,7 +88682,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:04.687Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "3セットリング A",
@@ -88608,7 +88705,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:05.459Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ドロップパール ピアス",
@@ -88630,7 +88728,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:05.953Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "リボン&パール イヤリング",
@@ -88652,7 +88751,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:06.238Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "セットイヤカフ A",
@@ -88674,7 +88774,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:07.037Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ぷっくりハート ピアス",
@@ -88696,7 +88797,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:07.566Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "クリアフラワー イヤリング",
@@ -88718,7 +88820,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:07.834Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "パール&クリアパーツ ピアス",
@@ -88740,7 +88843,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:08.637Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "チェーンリボン イヤリング",
@@ -88762,7 +88866,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:09.178Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "クリアパヴェフープ ピアス",
@@ -88784,7 +88889,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:09.346Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "アシメフラワー イヤリング",
@@ -88806,7 +88912,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:10.208Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ミニパールフープセット ピアス",
@@ -88828,7 +88935,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:10.762Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "フラワーフープ ピアス",
@@ -88850,7 +88958,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:11.005Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "フラワー ヘアクリップ S",
@@ -88872,7 +88981,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:11.734Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ボリュームリボン バナナクリップ",
@@ -88916,7 +89026,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:13.812Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "カラーストーン 5セットリング",
@@ -88938,7 +89049,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:14.086Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "パールリボン イヤリング",
@@ -88960,7 +89072,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:14.859Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "クリア&パール ピアス",
@@ -88982,7 +89095,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:15.334Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "メタルリボン ヘアピンセット",
@@ -89004,7 +89118,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:15.676Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "リボン&パール ピアス",
@@ -89026,7 +89141,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:16.430Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "パールセット ピアス",
@@ -89048,7 +89164,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:16.888Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "アシメフラワー ピアス",
@@ -89070,7 +89187,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:17.196Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "フラワーフープ イヤリング",
@@ -89092,7 +89210,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:18.022Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "フラワーチェーンコンビ ピアス",
@@ -89114,7 +89233,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:18.487Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "パール ヘアクリップ",
@@ -89136,7 +89256,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:18.796Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "細リボン ヘアゴム",
@@ -89180,7 +89301,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:20.050Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "セットイヤカフ C",
@@ -89202,7 +89324,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:20.330Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "フラワー ヘアピンセット A",
@@ -89224,7 +89347,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:21.076Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "チェーンリボン ピアス",
@@ -89246,7 +89370,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:21.632Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ミニ ピアスセット",
@@ -89268,7 +89393,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:21.933Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "セットイヤカフ D",
@@ -89290,7 +89416,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:22.602Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "パールフープ イヤリング",
@@ -89312,7 +89439,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:23.178Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ツイスト ヘアクリップ",
@@ -89334,7 +89462,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:23.456Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ウェーブパール ヘアクリップ",
@@ -89400,7 +89529,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:26.363Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "フラワー イヤリング",
@@ -89422,7 +89552,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:27.010Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "洗濯ネット L",
@@ -89466,7 +89597,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:28.120Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ボトムハンガー 3個セット ゴールド",
@@ -89488,7 +89620,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:28.536Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "メーネソファ アームレス",
@@ -89598,7 +89731,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:31.289Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "ラウンドピンチハンガー ゴールド",
@@ -89620,7 +89754,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:31.734Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "メッシュランドリーバッグ S",
@@ -89730,7 +89865,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:34.422Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "洗濯ネット 下着用",
@@ -89774,7 +89910,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:35.435Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "洗濯ネット ボックス",
@@ -89888,7 +90025,7 @@
     },
     {
       "title": "スチームポット",
-      "price": "10780",
+      "price": "7540",
       "currency": "JPY",
       "image": "https://francfranc.com/cdn/shop/files/1109070021959_d1.jpg?v=1796077303",
       "imageSource": "visible_code_filename",
@@ -89906,7 +90043,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:37:39.594Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T23:19:45.409Z"
     },
     {
       "title": "【バザー店舗限定】クリスマスツリースターターセットLITE 150cm",
@@ -169934,10 +170072,76 @@
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-29T13:06:49.975Z",
       "verifiedCode": true
+    },
+    {
+      "title": "アルボル フレグランス ジェル",
+      "price": "1880",
+      "currency": "JPY",
+      "image": "https://francfranc.com/cdn/shop/files/1105120068684_d1_26749248-354d-45c7-a88c-14dbc2dbf5b3_1200x1200.jpg?v=1796019019",
+      "imageSource": "visible_code_filename",
+      "imageStatus": "matched_visible_code",
+      "variantImageCandidatesCount": 11,
+      "url": "https://francfranc.com/products/1105120068684",
+      "urlItemCode": "1105120068684",
+      "itemCode": "1105120068684",
+      "detectedItemCode": "1105120068684",
+      "itemCodeSource": "visible_label",
+      "visibleCodeCandidates": [
+        "1105120068684"
+      ],
+      "codeStatus": "normal",
+      "urlCodeMismatch": false,
+      "source": "Francfranc公式商品ページ",
+      "checkedAt": "2026-12-29T22:52:16.776Z",
+      "verifiedCode": true
+    },
+    {
+      "title": "アルボル フレグランス ジェル リフィル",
+      "price": "980",
+      "currency": "JPY",
+      "image": "https://francfranc.com/cdn/shop/files/1105120068745_d1.jpg?v=1788508215",
+      "imageSource": "visible_code_filename",
+      "imageStatus": "matched_visible_code",
+      "variantImageCandidatesCount": 5,
+      "url": "https://francfranc.com/products/1105120068745",
+      "urlItemCode": "1105120068745",
+      "itemCode": "1105120068745",
+      "detectedItemCode": "1105120068745",
+      "itemCodeSource": "visible_label",
+      "visibleCodeCandidates": [
+        "1105120068745"
+      ],
+      "codeStatus": "normal",
+      "urlCodeMismatch": false,
+      "source": "Francfranc公式商品ページ",
+      "checkedAt": "2026-12-29T22:52:32.724Z",
+      "verifiedCode": true
+    },
+    {
+      "title": "バロット抗菌防臭ハンカチ ひつじ 編み模様",
+      "price": "480",
+      "currency": "JPY",
+      "image": "https://francfranc.com/cdn/shop/files/1105170082081_d1.jpg?v=1791337522",
+      "imageSource": "visible_code_filename",
+      "imageStatus": "matched_visible_code",
+      "variantImageCandidatesCount": 11,
+      "url": "https://francfranc.com/products/1105170082081",
+      "urlItemCode": "1105170082081",
+      "itemCode": "1105170082081",
+      "detectedItemCode": "1105170082081",
+      "itemCodeSource": "visible_label",
+      "visibleCodeCandidates": [
+        "1105170082081"
+      ],
+      "codeStatus": "normal",
+      "urlCodeMismatch": false,
+      "source": "Francfranc公式商品ページ",
+      "checkedAt": "2026-12-29T22:55:28.759Z",
+      "verifiedCode": true
     }
   ],
-  "lastVerifiedAdditionAt": "2026-12-29T13:13:14.016Z",
-  "lastVerifiedAdditionCount": 2,
-  "lastVerifiedPriceUpdateAt": "2026-12-29T21:12:27.655Z",
+  "lastVerifiedAdditionAt": "2026-12-29T23:19:45.409Z",
+  "lastVerifiedAdditionCount": 3,
+  "lastVerifiedPriceUpdateAt": "2026-12-29T23:19:45.409Z",
   "lastVerifiedPriceUpdateCount": 5
 }
