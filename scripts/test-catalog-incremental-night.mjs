@@ -59,6 +59,37 @@ for(let i=0;i<48;i++){
  assert(state.night.requests<=Math.min(NIGHT_REQUEST_LIMIT,(i+1)*100));
 }
 assert.equal(Object.keys(state.seen).length,3785);
+// Larger stages preserve existing indices and only advance after four full
+// successes. A capped partial batch cannot advance the level.
+assert.deepEqual(NIGHT_LEVELS,[48,72,108,160,200,250,320,350]);
+for(let level=4;level<7;level++){
+ let b={start,startedAt:start+H,used:0,level,streak:0,pageLimit:NIGHT_LEVELS[level],requestLimit:NIGHT_LEVELS[level]+12};
+ for(let i=0;i<4;i++){
+  const n=finishNight(b,{pages:b.pageLimit,requests:b.pageLimit,stop:''});
+  assert.equal(n.level,i===3?level+1:level);
+  assert.equal(n.streak,i===3?0:i+1);
+  b={...b,streak:n.streak};
+ }
+ const partial=finishNight({...b,streak:3},{pages:b.pageLimit-1,requests:b.pageLimit-1,stop:''});
+ assert.equal(partial.level,level);
+ assert.equal(finishNight({...b,streak:3},{pages:1,requests:1,stop:'HTTP_429'}).level,level-1);
+}
+// Simulate 12 actual two-hourly starts, including the narrowly paced first
+// slot, and reserve up to 12 non-product requests per batch. No overlap,
+// repeat listing visits, burst acceleration, or increase to the total cap.
+const listed=Object.fromEntries(Array.from({length:3789},(_,i)=>['https://francfranc.com/products/two-hour-'+i,start-i]));
+let mature={...emptyState(),listAt:start-H,urls:listed,night:{start:start-24*H,lastStart:start-2*H,requests:4800,level:7,streak:0}};
+for(let i=0;i<12;i++){
+ let b=nextNightRun(mature,start+i*2*H+7*M);assert(b);
+ const extras=Math.min(12,b.requestLimit),pages=nightPages(mature,{...b,pageLimit:Math.min(b.pageLimit,b.requestLimit-extras)});
+ assert(b.pageLimit<=350&&b.requestLimit<=362);
+ for(const page of pages){assert(!mature.seen[page]);mature.seen[page]=b.startedAt;}
+ assert((pages.length+extras)*NIGHT_GAP<65*M);
+ mature.night=finishNight(b,{pages:pages.length,requests:pages.length+extras,stop:''});
+ assert(mature.night.requests<=Math.min(NIGHT_REQUEST_LIMIT,(b.slot+1)*100));
+}
+assert.equal(Object.keys(mature.seen).length,3789);
+assert(mature.night.requests<=4800);
 const prioritize={urls:{a:start-5,b:start-2,c:start-1},seen:{a:0,b:start+1,c:0},pending:{c:start+2*H}};
 assert.deepEqual(nightPages(prioritize,{start,startedAt:start+M,pageLimit:200}),['a']);
 // End-to-end bounded collection with exact unchanged and changed price proof.
@@ -97,4 +128,4 @@ assert.equal(buildRelease(base,features,{rows:[]},priceOnlyProof,sha,time,before
 time=integrationStart+23*H+29*M;const last=nextNightRun(before,time);let count=0;
 const endProof=await collect({state:before,base,features,baseCommit:sha,now:()=>time,night:last,size:()=>{},extract:()=>{},request:async()=>{count++;time=integrationStart+24*H-1000;return{status:404}},parse:()=>[]});
 assert.equal(count,1);assert.equal(endProof.report.stop,'night_end');
-console.log('Daily tests: JST cycle, 48 slots, paced budget, legacy migration, staged ramp, no catch-up, budget, cooldown, 3,785 distinct pages, exact price confirmation and ending guard passed.');
+console.log('Daily tests: JST cycle, 48 slots, paced budget, legacy migration, staged ramp, no catch-up, budget, cooldown, 3,785 distinct pages, 3,789 pages in 12 two-hourly starts, exact price confirmation and ending guard passed.');

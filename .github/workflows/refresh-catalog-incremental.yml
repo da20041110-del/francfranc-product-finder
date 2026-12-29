@@ -44,7 +44,7 @@ jobs:
     if: (github.event_name == 'schedule' || github.event_name == 'issues') && github.ref == 'refs/heads/main'
     needs: verify
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 65
     outputs:
       current: ${{ steps.current.outputs.ok }}
       repair: ${{ steps.current.outputs.repair }}
