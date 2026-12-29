@@ -2,7 +2,7 @@
   "generatedAt": "2026-12-14T09:05:56.397Z",
   "source": "Francfranc公式商品ページ（定期更新 + 品番照合済み追加候補）",
   "attempted": 3785,
-  "found": 6971,
+  "found": 6973,
   "uniqueProductPagesFound": 6952,
   "visibleLabelCodeCount": 6952,
   "structuredSkuCodeCount": 0,
@@ -7589,7 +7589,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:02:57.406Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ライツ シェルフ（W800×H1750）",
@@ -7677,7 +7678,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:03:00.463Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ミン ワゴン ワイド　ナチュラル（W650xH720）",
@@ -7699,7 +7701,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:03:02.109Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ミン シェルフ M ナチュラル（W360xH1200）",
@@ -7721,7 +7724,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:03:02.135Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ミン シェルフ ワイド M ナチュラル（W650xH1200）",
@@ -7743,7 +7747,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:03:03.821Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ウッドポール シェルフ 4段 ホワイトxナチュラル（W650xH1140）",
@@ -7765,7 +7770,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:03:03.889Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ミン シェルフ ワイド SS ナチュラル（W650xH490）",
@@ -7787,7 +7793,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:03:04.055Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ミン シェルフ S ナチュラル（W360xH845）",
@@ -7809,7 +7816,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:03:05.523Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "マタン サイドテーブル （W425）",
@@ -7853,7 +7861,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:03:05.704Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ミン ワゴン ナチュラル（W350xH720）",
@@ -7875,7 +7884,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:03:07.106Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ウォームス テーブルランプ",
@@ -7919,7 +7929,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:03:07.672Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "カールトン フロアランプ ブラック",
@@ -7941,7 +7952,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:03:08.774Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ナロー フロアーランプ",
@@ -7963,7 +7975,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:03:08.916Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ディズニー ミニパンケーキメーカー",
@@ -7985,7 +7998,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:03:09.286Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "クロス フラワーベース S",
@@ -8051,7 +8065,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:03:11.054Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ナチュラル フォトフレーム ミックス",
@@ -8139,7 +8154,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:03:13.581Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "サリーフレーム フラワー L シルバー",
@@ -8161,7 +8177,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:03:13.916Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "エトワール スタンドミラー",
@@ -8205,7 +8222,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:03:15.328Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "壁掛け用フック 壁美人",
@@ -8227,7 +8245,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:03:15.491Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ゾンネ ウォールクロック",
@@ -8271,7 +8290,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:03:16.907Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "アンブレラスタンド グラインド",
@@ -8799,7 +8819,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:03:30.188Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "クレール コーヒーテーブル（W1200）",
@@ -8821,7 +8842,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:03:30.450Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "サリー フラワーケース M MIX",
@@ -9512,7 +9534,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:03:49.120Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ミーオ ナイトテーブル ホワイト（W350×H500）",
@@ -9557,7 +9580,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:03:49.412Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "リボン ハシオキ",
@@ -9758,7 +9782,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:03:54.357Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ミニヨン ダスト ビン 30L",
@@ -11158,7 +11183,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:04:31.704Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "マルチガラスフレーム 1",
@@ -11246,7 +11272,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:04:33.942Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "エモ ウォールクロック",
@@ -15671,7 +15698,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:06:25.814Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ルルド クッション クロスグランデ",
@@ -15759,7 +15787,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:06:27.975Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "シェルランプ ランプパーツ",
@@ -15781,7 +15810,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:06:28.005Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ビーワイケージ ポールハンガー",
@@ -17706,7 +17736,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:07:16.823Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "レーヌ シェルフ 2 L",
@@ -17728,7 +17759,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:07:16.968Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "レーヌ ネストテーブル S",
@@ -18287,7 +18319,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:07:32.007Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "プリュイ 長傘 58cm 【2022年モデル】",
@@ -19575,7 +19608,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:08:03.568Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "アントイン シャンデリア 6灯",
@@ -19641,7 +19675,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:08:05.159Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "Toffy コンパクトマルチ電気鍋",
@@ -19883,7 +19918,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:08:11.339Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ミーティス ラグ 2000×2000 L",
@@ -19949,7 +19985,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:08:13.035Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ミニ揚げ物鉄製鍋 16cm",
@@ -21379,7 +21416,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:08:50.213Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "メタルリング ウォールクロック ピンク",
@@ -21401,7 +21439,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:08:50.650Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "プリーレ ティッシュカバー",
@@ -21467,7 +21506,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:08:52.348Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "アントイン シャンデリア 3灯 ゴールド",
@@ -21489,7 +21529,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:08:52.510Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ジュエル ランチ箸",
@@ -21556,7 +21597,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:08:54.107Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "アロマオイル",
@@ -21600,7 +21642,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:08:55.566Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "アート テーブル",
@@ -21644,7 +21687,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:08:56.461Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ザイヴァー　ライトブラウン（ドレープ/オーダー）",
@@ -23514,7 +23558,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:09:45.399Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "アントイン フロアシャンデリア 5灯",
@@ -26367,7 +26412,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:10:56.098Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ラーメンどんぶり 反型 小",
@@ -26433,7 +26479,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:10:57.835Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "【2025年モデル】LED付き タペストリーツリー リバーシブル L",
@@ -40945,7 +40992,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:17:10.009Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "抗菌防臭ミックスチェックヘアバンド",
@@ -41319,7 +41367,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:17:19.445Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "バロン シャンデリア2 6灯",
@@ -41363,7 +41412,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:17:20.691Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "PCトートバッグ",
@@ -43253,7 +43303,7 @@
     },
     {
       "title": "パイピング バスケット M ブルー",
-      "price": "3500",
+      "price": "2450",
       "currency": "JPY",
       "image": "https://francfranc.com/cdn/shop/files/1111060051617_d1.jpg?v=1742956153",
       "imageSource": "visible_code_filename",
@@ -43271,7 +43321,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:18:08.807Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ボーダー バスケット",
@@ -43297,7 +43348,7 @@
     },
     {
       "title": "ピンストライプ バスケット M",
-      "price": "3500",
+      "price": "1750",
       "currency": "JPY",
       "image": "https://francfranc.com/cdn/shop/files/1111060051624_d1.jpg?v=1744953690",
       "imageSource": "visible_code_filename",
@@ -43315,7 +43366,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:18:09.430Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "アーチ バスケット",
@@ -48322,7 +48374,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:20:15.615Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "【充電式】テン 超音波加湿器",
@@ -48366,7 +48419,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:20:17.276Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ルーア フラワーベース M",
@@ -48477,7 +48531,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:20:19.407Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "セラミック ポップ フラワーベース M",
@@ -48499,7 +48554,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:20:20.371Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "スタッキング コスメ オーガナイザー",
@@ -48543,7 +48599,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:20:20.975Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "セラミック シェル フラワーベース ナチュラル",
@@ -48565,7 +48622,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:20:22.022Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "カーラ 超音波式加湿器",
@@ -48697,7 +48755,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:20:25.730Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ブック ティッシュボックス",
@@ -49382,7 +49441,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:20:43.861Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ロゴトート コーデュロイ S",
@@ -49492,7 +49552,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:20:46.593Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "プチミニョン ハンドクリームセット",
@@ -49826,7 +49887,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:20:54.599Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "上部給水式ハイブリッド加湿器 スクエアミスト",
@@ -49848,7 +49910,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:20:55.146Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "アロマファン",
@@ -50178,7 +50241,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:21:03.162Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "スマホハンドストラップ チェーン 2",
@@ -52039,7 +52103,7 @@
     },
     {
       "title": "シェル フラワーベース 2 S ホワイト",
-      "price": "1800",
+      "price": "1260",
       "currency": "JPY",
       "image": "https://francfranc.com/cdn/shop/files/1111010040463_d1.jpg?v=1761884935",
       "imageSource": "visible_code_filename",
@@ -52057,7 +52121,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:21:50.585Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "セラミック ツリー 小物入れ",
@@ -52083,7 +52148,7 @@
     },
     {
       "title": "シェル フラワーベース 2 M ホワイト",
-      "price": "2800",
+      "price": "1960",
       "currency": "JPY",
       "image": "https://francfranc.com/cdn/shop/files/1111010040470_d1.jpg?v=1761884965",
       "imageSource": "visible_code_filename",
@@ -52101,7 +52166,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:21:50.644Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "レジンオーナメント サンタ",
@@ -54090,7 +54156,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:22:40.973Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "フッツェ ハリウッドミラー ラウンド 3 ホワイト",
@@ -54112,7 +54179,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:22:41.496Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ブリエ ハリウッドミラー ラウンド 3",
@@ -54134,7 +54202,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:22:41.929Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "フッツェ ハリウッドミラー スクエア 3 ホワイト",
@@ -54156,7 +54225,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:22:42.612Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ブリエ ハリウッドミラー スクエア 3",
@@ -54178,7 +54248,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:22:43.195Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "抗菌防臭ニット柄 タオルマット",
@@ -60817,7 +60888,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:25:32.817Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ルミナスアートランプ L",
@@ -60839,7 +60911,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:25:33.402Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "オーガンジーフラワー ミニポーチ",
@@ -60883,7 +60956,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:25:34.435Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ウェーブ フラワーベース M",
@@ -60905,7 +60979,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:25:35.338Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ルミナスアートランプ S",
@@ -60927,7 +61002,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:25:36.059Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "プレイドシェードランプ",
@@ -60971,7 +61047,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:25:36.951Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "フレンチパイピング ペンダントランプ",
@@ -61015,7 +61092,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:25:37.869Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "フリル フラワーベース L",
@@ -61213,7 +61291,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:25:43.982Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "セラミック 3D フラワーベース M",
@@ -63249,7 +63328,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:26:35.350Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "モッズギャザーコート",
@@ -68460,7 +68540,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:28:45.812Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "メッシュエンブロイダリー ペン＆トゥースブラシポーチ",
@@ -68570,7 +68651,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:28:48.305Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "【2026年モデル】フレ ミニファン",
@@ -68614,7 +68696,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:28:49.193Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "【2026年モデル】フレ ハンディファン クリップ ホワイト",
@@ -68636,7 +68719,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:28:49.861Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "【2026年モデル】フレ アロマデスクファン",
@@ -69252,7 +69336,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:29:07.056Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "【バザー店限定】フロワ ペルチェファン",
@@ -69494,7 +69579,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:29:12.381Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "プルモア スツール",
@@ -69538,7 +69624,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:29:13.615Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T13:13:14.016Z"
     },
     {
       "title": "ポルタ サイドテーブル",
@@ -169586,10 +169673,54 @@
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-29T08:52:07.330Z",
       "verifiedCode": true
+    },
+    {
+      "title": "バロン シャンデリア2 6灯",
+      "price": "42350",
+      "currency": "JPY",
+      "image": "https://francfranc.com/cdn/shop/files/1109010017943_d1.jpg?v=1738574082",
+      "imageSource": "visible_code_filename",
+      "imageStatus": "matched_visible_code",
+      "variantImageCandidatesCount": 17,
+      "url": "https://francfranc.com/products/1109010017943",
+      "urlItemCode": "1109010017943",
+      "itemCode": "1109010017943",
+      "detectedItemCode": "1109010017943",
+      "itemCodeSource": "visible_label",
+      "visibleCodeCandidates": [
+        "1109010017943"
+      ],
+      "codeStatus": "normal",
+      "urlCodeMismatch": false,
+      "source": "Francfranc公式商品ページ",
+      "checkedAt": "2026-12-29T12:52:09.516Z",
+      "verifiedCode": true
+    },
+    {
+      "title": "クロス フラワーベース S",
+      "price": "1200",
+      "currency": "JPY",
+      "image": "https://francfranc.com/cdn/shop/products/1111010111705_d1.jpg?v=1639390176",
+      "imageSource": "visible_code_filename",
+      "imageStatus": "matched_visible_code",
+      "variantImageCandidatesCount": 17,
+      "url": "https://francfranc.com/products/1111010111705",
+      "urlItemCode": "1111010111705",
+      "itemCode": "1111010111705",
+      "detectedItemCode": "1111010111705",
+      "itemCodeSource": "visible_label",
+      "visibleCodeCandidates": [
+        "1111010111705"
+      ],
+      "codeStatus": "normal",
+      "urlCodeMismatch": false,
+      "source": "Francfranc公式商品ページ",
+      "checkedAt": "2026-12-29T13:06:49.975Z",
+      "verifiedCode": true
     }
   ],
-  "lastVerifiedAdditionAt": "2026-12-29T09:07:11.683Z",
-  "lastVerifiedAdditionCount": 1,
-  "lastVerifiedPriceUpdateAt": "2026-12-29T09:07:11.683Z",
-  "lastVerifiedPriceUpdateCount": 2
+  "lastVerifiedAdditionAt": "2026-12-29T13:13:14.016Z",
+  "lastVerifiedAdditionCount": 2,
+  "lastVerifiedPriceUpdateAt": "2026-12-29T13:13:14.016Z",
+  "lastVerifiedPriceUpdateCount": 4
 }
