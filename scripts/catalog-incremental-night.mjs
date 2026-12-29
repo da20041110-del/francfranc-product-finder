@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-export const NIGHT_LEVELS=[48,72,108,160,200];
+export const NIGHT_LEVELS=[48,72,108,160,200,250,320,350];
 export const NIGHT_REQUEST_LIMIT=4800;
 // Keep the persisted night key and 21:00 JST cycle anchor for migration.
 // A 24-hour cycle earns up to 100 requests per elapsed half-hour slot.

@@ -50,7 +50,7 @@
 <div class="item"><span class="key">商品URL一覧の収集</span><span class="value"><span id="discoveryState">確認中</span></span></div>
 <div class="item"><span class="key">再確認待ちの商品ページ</span><span class="value"><span id="pendingCount">確認中</span></span></div>
 <div class="item"><span class="key">アクセス待機期限</span><span class="value"><span id="blockedUntil">確認中</span></span></div>
-<small>24時間、30分ごとの枠で価格を優先します（集計は日本時間21:00区切り）。1回48ページから開始し、安全な収集・公開4回ごとに72、108、160、200へ段階増量。1回最大200ページ、1日最大4,800公式リクエスト（一覧・画像含む）。各30分枠で100件分の予算を解放し、未使用分は同じ日内で繰り越します。8秒以上の間隔、取得制限時は停止。開始遅延・確認できない品番は残るため全件保証はありません。</small>
+<small>24時間、30分ごとの枠で価格を優先します（集計は日本時間21:00区切り）。1回48ページから開始し、安全な収集・公開4回ごとに72、108、160、200、250、320、350へ段階増量。1回最大350ページ、1日最大4,800公式リクエスト（一覧・画像含む）。各30分枠で100件分の予算を解放し、未使用分は同じ日内で繰り越します。8秒以上の間隔、取得制限時は停止。開始遅延・確認できない品番は残るため全件保証はありません。</small>
 </section>
 <section class="panel">
 <h2>確認済み差分</h2>
@@ -178,7 +178,7 @@ async function checkProgress(){
     const last=stamps.reduce((a,b)=>Math.max(a,b),0);
     put('pageCheckedAt',fmtDate(last));
     put('seenCount',fmtCount(stamps.length));
-    const limits=[48,72,108,160,200];
+    const limits=[48,72,108,160,200,250,320,350];
     const n=p.night;
     put('nightSeen',n&&Number.isSafeInteger(n.start)?fmtCount(Object.keys(p.urls).filter(u=>(p.seen[u]||0)>=n.start).length)+' / '+fmtCount(Object.keys(p.urls).length):'更新待ち');
     put('dayRequests',Number.isSafeInteger(n?.requests)?fmtCount(n.requests)+' / 4,800':'更新待ち');
