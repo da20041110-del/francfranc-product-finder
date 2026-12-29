@@ -2,7 +2,7 @@
   "generatedAt": "2026-12-14T09:05:56.397Z",
   "source": "Francfranc公式商品ページ（定期更新 + 品番照合済み追加候補）",
   "attempted": 3785,
-  "found": 6970,
+  "found": 6971,
   "uniqueProductPagesFound": 6952,
   "visibleLabelCodeCount": 6952,
   "structuredSkuCodeCount": 0,
@@ -11463,7 +11463,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:04:40.230Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T09:07:11.683Z"
     },
     {
       "title": "【EC限定】リーブルベッド 専用カーテン 2枚入り",
@@ -14532,7 +14533,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:05:58.511Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T09:07:11.683Z"
     },
     {
       "title": "エルドラド デスクチェア",
@@ -15616,7 +15618,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:06:24.885Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T09:07:11.683Z"
     },
     {
       "title": "ミニ お掃除スティック",
@@ -18509,7 +18512,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:07:38.486Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T09:07:11.683Z"
     },
     {
       "title": "フラワーフリル ガラスティーポット パープル",
@@ -26179,7 +26183,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:10:53.018Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T09:07:11.683Z"
     },
     {
       "title": "アロマウォーター抗菌プラス 銀イオン緑茶エキス配合",
@@ -28327,7 +28332,7 @@
     },
     {
       "title": "ポーチ付き 詰め替えボトルセット ピンク",
-      "price": "1200",
+      "price": "600",
       "currency": "JPY",
       "image": "https://francfranc.com/cdn/shop/files/1106080061852_d1.jpg?v=1708592017",
       "imageSource": "visible_code_filename",
@@ -28345,7 +28350,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:11:49.582Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T09:07:11.683Z"
     },
     {
       "title": "フリル ラウンドポーチ",
@@ -40074,7 +40080,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:16:50.894Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T09:07:11.683Z"
     },
     {
       "title": "アーチキルト PCケース 13～14インチ",
@@ -40096,7 +40103,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:16:51.490Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T09:07:11.683Z"
     },
     {
       "title": "アートフラワー ユーカリスプレーバンドル",
@@ -41691,7 +41699,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:17:30.660Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T09:07:11.683Z"
     },
     {
       "title": "ロータス パーソナルチェア",
@@ -41981,7 +41990,7 @@
     },
     {
       "title": "遮光 リボン 折りたたみ傘 50cm （晴雨兼用）",
-      "price": "3080",
+      "price": "2200",
       "currency": "JPY",
       "image": "https://francfranc.com/cdn/shop/files/1106060055635_d1.jpg?v=1768963348",
       "imageSource": "visible_code_filename",
@@ -41999,7 +42008,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:17:40.101Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T09:07:11.683Z"
     },
     {
       "title": "メタリックウェーブ ポーチ L ブルー",
@@ -42021,7 +42031,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:17:40.439Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T09:07:11.683Z"
     },
     {
       "title": "遮光 ウェーブパイピング 長傘 58cm （晴雨兼用）",
@@ -42197,7 +42208,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:17:44.917Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T09:07:11.683Z"
     },
     {
       "title": "グラマシー カーフレグランス クリップ",
@@ -47622,7 +47634,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:20:00.041Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T09:07:11.683Z"
     },
     {
       "title": "カットパイル カーディガン アイボリー",
@@ -47644,7 +47657,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:20:00.703Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T09:07:11.683Z"
     },
     {
       "title": "ベロアリボン スタンドポーチ",
@@ -47864,7 +47878,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:20:05.889Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T09:07:11.683Z"
     },
     {
       "title": "ボヌール ソファ 3S （W2000）",
@@ -60130,7 +60145,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:25:17.224Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T09:07:11.683Z"
     },
     {
       "title": "フラワー ヘアクリップ",
@@ -60175,7 +60191,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:25:18.434Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T09:07:11.683Z"
     },
     {
       "title": "調温加工 サテンパジャマ ライトグレー",
@@ -60197,7 +60214,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:25:18.772Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T09:07:11.683Z"
     },
     {
       "title": "ギャザー ペン＆スマホスタンドポーチ",
@@ -60461,7 +60479,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:25:25.796Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T09:07:11.683Z"
     },
     {
       "title": "オーガンジーフラワー バニティポーチ L",
@@ -60527,7 +60546,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:25:27.584Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T09:07:11.683Z"
     },
     {
       "title": "バイカラーサテン メッシュツールスタンドポーチ",
@@ -60703,7 +60723,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:25:32.684Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T09:07:11.683Z"
     },
     {
       "title": "ウェーブ ペンダントランプ ホワイト",
@@ -67520,7 +67541,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:28:24.796Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T09:07:11.683Z"
     },
     {
       "title": "接触冷感 リブクロスルームシューズ",
@@ -169460,10 +169482,32 @@
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-28T16:46:21.058Z",
       "verifiedCode": true
+    },
+    {
+      "title": "16本骨ピンドット 長傘 55cm",
+      "price": "2970",
+      "currency": "JPY",
+      "image": "https://francfranc.com/cdn/shop/files/1106060055796_d1.jpg?v=1774429694",
+      "imageSource": "visible_code_filename",
+      "imageStatus": "matched_visible_code",
+      "variantImageCandidatesCount": 15,
+      "url": "https://francfranc.com/products/1106060055796",
+      "urlItemCode": "1106060055796",
+      "itemCode": "1106060055796",
+      "detectedItemCode": "1106060055796",
+      "itemCodeSource": "visible_label",
+      "visibleCodeCandidates": [
+        "1106060055796"
+      ],
+      "codeStatus": "normal",
+      "urlCodeMismatch": false,
+      "source": "Francfranc公式商品ページ",
+      "checkedAt": "2026-12-29T08:52:07.330Z",
+      "verifiedCode": true
     }
   ],
-  "lastVerifiedAdditionAt": "2026-12-28T16:55:33.360Z",
+  "lastVerifiedAdditionAt": "2026-12-29T09:07:11.683Z",
   "lastVerifiedAdditionCount": 1,
-  "lastVerifiedPriceUpdateAt": "2026-12-29T07:07:06.197Z",
-  "lastVerifiedPriceUpdateCount": 7
+  "lastVerifiedPriceUpdateAt": "2026-12-29T09:07:11.683Z",
+  "lastVerifiedPriceUpdateCount": 2
 }
