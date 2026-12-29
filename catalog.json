@@ -6575,7 +6575,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:02:30.277Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T03:08:41.547Z"
     },
     {
       "title": "マルモア コースター",
@@ -6619,7 +6620,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:02:31.386Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T03:08:41.547Z"
     },
     {
       "title": "シヴ デュアルオーバル ヘアブラシ",
@@ -10944,7 +10946,7 @@
     },
     {
       "title": "デニエ フルエプロン ブラック",
-      "price": "5480",
+      "price": "4380",
       "currency": "JPY",
       "image": "https://francfranc.com/cdn/shop/products/1104080002165_A_1200x1200.jpg?v=1600077854",
       "imageSource": "visible_code_filename",
@@ -10962,7 +10964,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:04:27.525Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T03:08:41.547Z"
     },
     {
       "title": "ハート バスフィズ",
@@ -16389,7 +16392,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:06:44.200Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T03:08:41.547Z"
     },
     {
       "title": "ハリウッドミラー スクエア S ホワイト",
@@ -17777,7 +17781,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:07:20.256Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T03:08:41.547Z"
     },
     {
       "title": "シェル デスクチェア",
@@ -20945,7 +20950,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:08:40.974Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T03:08:41.547Z"
     },
     {
       "title": "ルラン フルエプロン  アイボリー",
@@ -20967,7 +20973,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:08:41.288Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T03:08:41.547Z"
     },
     {
       "title": "ダスティーフラワー コットン フルエプロン",
@@ -20989,7 +20996,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:08:42.205Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T03:08:41.547Z"
     },
     {
       "title": "アルボル ルームフレグランス",
@@ -24491,7 +24499,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:10:11.637Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T03:08:41.547Z"
     },
     {
       "title": "ルラン ミトン アイボリー",
@@ -24513,11 +24522,12 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:10:12.309Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T03:08:41.547Z"
     },
     {
       "title": "ツイード フルエプロン",
-      "price": "5480",
+      "price": "4380",
       "currency": "JPY",
       "image": "https://francfranc.com/cdn/shop/files/1104080016971_d1.jpg?v=1689934067",
       "imageSource": "visible_code_filename",
@@ -24535,7 +24545,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:10:12.472Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T03:08:41.547Z"
     },
     {
       "title": "キルト フルエプロン カーキ",
@@ -24557,7 +24568,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:10:13.198Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T03:08:41.547Z"
     },
     {
       "title": "ルポ スカルプブラシ",
@@ -42529,7 +42541,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:17:53.228Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T03:08:41.547Z"
     },
     {
       "title": "ルポゼ フレグランスディフューザー",
@@ -47179,7 +47192,8 @@
       "urlCodeMismatch": false,
       "source": "Francfranc公式商品ページ",
       "checkedAt": "2026-12-14T08:19:49.896Z",
-      "verifiedCode": true
+      "verifiedCode": true,
+      "priceCheckedAt": "2026-12-29T03:08:41.547Z"
     },
     {
       "title": "シャルロット タンブラー",
@@ -169393,6 +169407,6 @@
   ],
   "lastVerifiedAdditionAt": "2026-12-28T16:55:33.360Z",
   "lastVerifiedAdditionCount": 1,
-  "lastVerifiedPriceUpdateAt": "2026-12-29T00:00:11.391Z",
-  "lastVerifiedPriceUpdateCount": 4
+  "lastVerifiedPriceUpdateAt": "2026-12-29T03:08:41.547Z",
+  "lastVerifiedPriceUpdateCount": 2
 }
