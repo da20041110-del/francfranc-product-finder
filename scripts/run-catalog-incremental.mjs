@@ -65,7 +65,7 @@ if(mode==='collect'){
   }
   const proof=await collect({state,base,features,baseCommit:sha,request,parse:parseProducts,priceEvidence:exactOfferPrice,size:captureSize,extract,now,sizeTargets,night});
   await writeFile(file,JSON.stringify(proof)+'\n',{flag:'wx'});
-  console.log(JSON.stringify({...proof.report,additions:proof.bundle.products.length,priceCandidates:proof.prices.length,sizeCandidates:proof.sizes.length,unchangedPricesConfirmed:proof.priceChecks?.length??0,nightPageLimit:night.pageLimit,nightRequests:proof.state.night.requests,nextLevel:proof.state.night.level}));
+  console.log(JSON.stringify({...proof.report,additions:proof.bundle.products.length,priceCandidates:proof.prices.length+(proof.report.samePagePriceChanged??0),sizeCandidates:proof.sizes.length,unchangedPricesConfirmed:(proof.priceChecks?.length??0)+(proof.report.samePagePriceVerified??0)-(proof.report.samePagePriceChanged??0),nightPageLimit:night.pageLimit,nightRequests:proof.state.night.requests,nextLevel:proof.state.night.level}));
 }else{
   const proof=await json(file);
   const release=buildRelease(base,features,sizes,proof,sha,now(),await json(stateFile,emptyState()));

@@ -4,6 +4,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { apply } from './apply-verified-catalog-additions.mjs';
 import { stage, verifiedRecord } from './stage-verified-catalog-additions.mjs';
 import { evaluate, validPos } from './storage-size-core.mjs';
+import {exactVariantOffers,shadowVariantOffers,validateVariantOffer} from './catalog-incremental-variant-price.mjs';
 
 export const ORIGIN='https://francfranc.com';
 export const PAGE_LIMIT=48;
@@ -135,7 +136,7 @@ export async function collect({state,base,features,baseCommit,request,parse,pric
   state=structuredClone(validateState(state));
   const report={pages:0,sizeTargetPages:0,sizeOnlyPages:0,requests:0,stop:'',deferredImages:0,sitemapReads:0,sitemapPending:0,sitemapComplete:false,...(night?{variantPricePages:0}:{})};
   const sizeRows=new Map(),candidates=[],addFeatures={},seenNewCodes=new Set(),usedImages=new Set(Object.keys(features.features));
-  const prices=[],priceChecks=[];
+  const prices=[],priceChecks=[],variantOffers=[],shadowOffers=new Map();
   const pageLimit=night?.pageLimit??PAGE_LIMIT,requestLimit=night?.requestLimit??SITE_REQUEST_LIMIT;
   if(night){assert(start>=night.startedAt&&start-night.startedAt<60000);assert(isDeepStrictEqual(night,nextNightRun(state,night.startedAt)));}
   const byCode=new Map(base.products.map(p=>[p.itemCode,p]));
@@ -229,7 +230,8 @@ export async function collect({state,base,features,baseCommit,request,parse,pric
     const candidates=base.products.filter(p=>validPos(p.itemCode)&&p.verifiedCode===true&&p.itemCodeSource==='visible_label'&&
       p.listingStatus!=='previously_verified'&&p.url===ORIGIN+'/products/'+p.itemCode&&!Object.hasOwn(scanUrls,p.url)&&
       (state.variantPriceSeen?.[p.url]||0)<night.start)
-      .sort((a,b)=>(state.variantPriceSeen?.[a.url]||0)-(state.variantPriceSeen?.[b.url]||0)||a.url.localeCompare(b.url));
+      .sort((a,b)=>Number(parseDate(a.priceCheckedAt)>=night.start)-Number(parseDate(b.priceCheckedAt)>=night.start)||
+        (state.variantPriceSeen?.[a.url]||0)-(state.variantPriceSeen?.[b.url]||0)||a.url.localeCompare(b.url));
     for(const p of candidates){if(priceOnly.size>=pageLimit-nightlyPages.length)break;priceOnly.add(p.url);}
   }
   const selected=night?[...nightlyPages,...priceOnly]:
@@ -298,6 +300,12 @@ export async function collect({state,base,features,baseCommit,request,parse,pric
         }else {report.deferredImages++;state.pending[url]=now()+7*DAY;}
       }
     }
+    if(night){
+      // Reuse only this already-budgeted listed response. No extra fetch.
+      for(const offer of exactVariantOffers(url,r.text,byCode,features,iso(now())))variantOffers.push(offer);
+      for(const observation of shadowVariantOffers(url,r.text,rows,byCode,features))
+        if(!shadowOffers.has(observation.pos)&&shadowOffers.size<2000)shadowOffers.set(observation.pos,observation);
+    }
     state.seen[url]=now();
   }
   if(Object.keys(state.seen).length>MAX_PRODUCT_URLS)
@@ -314,7 +322,17 @@ export async function collect({state,base,features,baseCommit,request,parse,pric
   if(state.blockedUntil<=end)state.blockedUntil=0;
   const sourceGeneratedAt=iso(end), raw={products:candidates,generatedAt:sourceGeneratedAt,fetchFailed:0};
   const bundle=stage(base,features,raw,{...features,catalogGeneratedAt:sourceGeneratedAt,features:addFeatures},baseCommit);
-  return {version:1,baseCommit,sourceGeneratedAt,state,bundle,prices,...(night?{night,priceChecks}:{}),sizes:[...sizeRows.values()].filter(Boolean),report};
+  if(night){
+    const normal=new Set([...prices,...priceChecks].map(p=>p.itemCode));
+    const counts=new Map();
+    for(const p of variantOffers)counts.set(p.pos,(counts.get(p.pos)||0)+1);
+    // A primary exact check takes precedence, conflicting evidence is withheld.
+    for(let i=variantOffers.length-1;i>=0;i--)if(normal.has(variantOffers[i].pos)||counts.get(variantOffers[i].pos)!==1)variantOffers.splice(i,1);
+    report.samePagePriceVerified=variantOffers.length;
+    report.samePagePriceChanged=variantOffers.filter(p=>String(byCode.get(p.pos).price)!==p.price).length;
+    report.shadowVariantCandidates=shadowOffers.size;
+  }
+  return {version:1,baseCommit,sourceGeneratedAt,state,bundle,prices,...(night?{night,priceChecks,variantOffers,shadowVariantOffers:[...shadowOffers.values()]}:{}),sizes:[...sizeRows.values()].filter(Boolean),report};
 }
 function safePriceIdentity(old,p,features){
   return old?.itemCode===p.itemCode&&old.verifiedCode===true&&old.listingStatus!=='previously_verified'&&
@@ -360,6 +378,24 @@ export function buildRelease(base,features,sizes,proof,sha,now=Date.now(),priorS
       String(baseline.get(p.itemCode).price)===p.price&&!checkedPrices.has(p.itemCode));
     checkedPrices.add(p.itemCode);
   }
+  const variants=proof.variantOffers??[];
+  assert(Array.isArray(variants)&&variants.length<=Math.min(base.products.length,pageLimit*100));
+  if(variants.length)assert(night&&proof.report.samePagePriceVerified===variants.length);
+  const variantPages=new Map();
+  let changedVariants=0;
+  for(const r of variants){
+    const recorded=proof.state.seen[r.pageUrl],evidenceAt=parseDate(r.checkedAt);
+    assert(night&&validateVariantOffer(r,baseline,features)&&!checkedPrices.has(r.pos)&&
+      Number.isSafeInteger(recorded)&&recorded>=night.startedAt&&recorded<=end&&
+      evidenceAt>=night.startedAt&&evidenceAt<=recorded&&
+      (priorState.seen[r.pageUrl]??0)<night.start&&
+      (Object.hasOwn(proof.state.urls,r.pageUrl)||Object.hasOwn(proof.state.sitemapScan?.urls??{},r.pageUrl)));
+    variantPages.set(r.pageUrl,(variantPages.get(r.pageUrl)||0)+1);
+    assert(variantPages.get(r.pageUrl)<=100&&variantPages.size<=proof.report.pages);
+    checkedPrices.add(r.pos);
+    if(String(baseline.get(r.pos).price)!==r.price){exactPrices.set(r.pos,r.price);changedVariants++;}
+  }
+  if(proof.report.samePagePriceVerified!==undefined)assert(proof.report.samePagePriceVerified===variants.length&&proof.report.samePagePriceChanged===changedVariants);
   if(checkedPrices.size)next={...next,catalog:{...next.catalog,
     ...(exactPrices.size?{lastVerifiedPriceUpdateAt:proof.sourceGeneratedAt,lastVerifiedPriceUpdateCount:exactPrices.size}:{}),
     products:next.catalog.products.map(p=>checkedPrices.has(p.itemCode)?{...p,...(exactPrices.has(p.itemCode)?{price:exactPrices.get(p.itemCode)}:{}),...(night?{priceCheckedAt:proof.sourceGeneratedAt}:{})}:p)}};

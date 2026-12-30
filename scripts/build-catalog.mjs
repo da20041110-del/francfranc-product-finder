@@ -94,7 +94,7 @@ function decodeHtml(value = "") {
     .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)));
 }
 
-function getJsonLdProducts(html) {
+export function getJsonLdProducts(html) {
   const out = [];
   const seen = new Set();
   function visit(node) {
