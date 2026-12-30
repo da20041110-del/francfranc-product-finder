@@ -129,3 +129,69 @@ time=integrationStart+23*H+29*M;const last=nextNightRun(before,time);let count=0
 const endProof=await collect({state:before,base,features,baseCommit:sha,now:()=>time,night:last,size:()=>{},extract:()=>{},request:async()=>{count++;time=integrationStart+24*H-1000;return{status:404}},parse:()=>[]});
 assert.equal(count,1);assert.equal(endProof.report.stop,'night_end');
 console.log('Daily tests: JST cycle, 48 slots, paced budget, legacy migration, staged ramp, no catch-up, budget, cooldown, 3,785 distinct pages, 3,789 pages in 12 two-hourly starts, exact price confirmation and ending guard passed.');
+
+// Multi-POS prices are accepted only for already verified variants with a
+// separate exact JPY Offer on their previously verified same-page URL.
+const {exactVariantOffers,shadowVariantOffers}=await import('./catalog-incremental-variant-price.mjs');
+const full=JSON.parse(fs.readFileSync('catalog.json'));
+const groups=new Map();
+for(const p of full.products){
+ if(p.variantAuditVerified&&p.verifiedCode&&p.codeStatus==='normal'&&p.imageStatus==='matched_visible_code'&&
+    p.sourceProductUrl&&p.url.startsWith(p.sourceProductUrl+'?variant=')&&features.features[p.image]){
+  if(!groups.has(p.sourceProductUrl))groups.set(p.sourceProductUrl,[]);
+  groups.get(p.sourceProductUrl).push(p);
+ }
+}
+const [source,group]=[...groups].find(([,g])=>g.length>=2);
+const pair=group.slice(0,2),variantBase={...full,products:pair};
+const variantMap=new Map(pair.map(p=>[p.itemCode,p]));
+const node=(p,price)=>({'@type':'Product',sku:p.itemCode,name:p.title,image:p.image,url:p.url,
+ offers:{'@type':'Offer',url:p.url,price,priceCurrency:'JPY'}});
+const price=pair[0].price==='987'?'988':'987';
+const nodes=[node(pair[0],price),node(pair[1],pair[1].price)];
+const ld=a=>'<script type="application/ld+json">'+JSON.stringify(a)+'</script>';
+const variants=exactVariantOffers(source,ld(nodes),variantMap,features,new Date(integrationStart+7*M).toISOString());
+assert.equal(variants.length,2);
+for(const bad of [
+ n=>({...n,sku:'9999999999999'}),n=>({...n,name:'違う商品'}),n=>({...n,image:pair[1].image}),
+ n=>({...n,url:pair[1].url}),n=>({...n,offers:{...n.offers,url:pair[1].url}}),
+ n=>({...n,offers:{...n.offers,priceCurrency:'USD'}}),n=>({...n,offers:{...n.offers,price:'0'}}),
+ n=>({...n,offers:{...n.offers,'@type':'AggregateOffer'}}),n=>({...n,offers:[n.offers,n.offers]})
+])assert.equal(exactVariantOffers(source,ld([bad(nodes[0])]),variantMap,features,'').length,0);
+assert.equal(exactVariantOffers(source,ld([nodes[0],nodes[0]]),variantMap,features,'').length,0);
+assert.equal(exactVariantOffers(source+'-other',ld(nodes),variantMap,features,'').length,0);
+const vs={...emptyState(),listAt:integrationStart-H,urls:{[source]:integrationStart-H}};
+time=integrationStart+7*M;const vb=nextNightRun(vs,time),vcalls=[];
+const vp=await collect({state:vs,base:variantBase,features,baseCommit:sha,now:()=>time,night:vb,
+ size:()=>{},extract:()=>{throw Error('no images')},parse:()=>[],
+ request:async url=>{vcalls.push(url);time+=10;return {status:200,text:ld(nodes)}}});
+assert.deepEqual(vcalls,[source]);assert.equal(vp.report.requests,1);assert.equal(vp.report.samePagePriceVerified,2);
+assert.equal(vp.report.samePagePriceChanged,1);assert.equal(vp.prices.length,0);
+const vr=buildRelease(variantBase,features,{rows:[]},vp,sha,time,vs);
+assert.equal(vr.counts.prices,1);assert.equal(vr.catalog.products[0].price,price);
+assert.equal(vr.catalog.products[1].price,pair[1].price);
+for(let i=0;i<2;i++)assert.deepEqual(vr.catalog.products[i],{...pair[i],price:i===0?price:pair[i].price,priceCheckedAt:vp.sourceGeneratedAt});
+for(const invalid of [
+ r=>({...r,offerUrl:pair[1].url}),r=>({...r,sku:pair[1].itemCode}),r=>({...r,title:'bad'}),
+ r=>({...r,pageUrl:source+'-other'}),r=>({...r,checkedAt:new Date(integrationStart-H).toISOString()}),
+ r=>({...r,currency:'USD'}),r=>({...r,price:'0'})
+])assert.throws(()=>buildRelease(variantBase,features,{rows:[]},{...vp,variantOffers:[invalid(vp.variantOffers[0]),vp.variantOffers[1]]},sha,time,vs));
+assert.throws(()=>buildRelease(variantBase,features,{rows:[]},{...vp,variantOffers:[vp.variantOffers[0],vp.variantOffers[0]]},sha,time,vs));
+// Inline JSON may express minor units; even anchored data is diagnostic only.
+const anchor=full.products.find(p=>p.url===source&&p.verifiedCode&&p.visibleCodeCandidates?.length===1);
+assert(anchor);
+const anchorNode=node(anchor,anchor.price);
+const array=[{sku:anchor.itemCode,id:123456789,price:Number(anchor.price)*100},
+ {sku:pair[0].itemCode,id:pair[0].url.split('=')[1],price:123400}];
+const inline=a=>'<script type="application/json">'+JSON.stringify({variants:a})+'</script>';
+const sh=shadowVariantOffers(source,ld(anchorNode)+inline(array),[anchor],variantMap,features);
+assert.equal(sh.length,1);assert.equal(sh[0].price,'1234');
+assert.equal(shadowVariantOffers(source,ld(anchorNode)+inline([{...array[0],price:3},array[1]]),[anchor],variantMap,features).length,0);
+assert.equal(shadowVariantOffers(source,ld(anchorNode)+inline([array[0],{...array[1],id:'123456789'}]),[anchor],variantMap,features).length,0);
+time=integrationStart+7*M;
+const sp=await collect({state:vs,base:variantBase,features,baseCommit:sha,now:()=>time,night:vb,
+ size:()=>{},extract:()=>{throw Error('no images')},parse:()=>[anchor],
+ request:async ()=>{time+=10;return {status:200,text:ld(anchorNode)+inline(array)}}});
+assert.equal(sp.report.shadowVariantCandidates,1);assert.equal(sp.report.samePagePriceVerified,0);
+assert.deepEqual(buildRelease(variantBase,features,{rows:[]},sp,sha,time,vs).catalog.products,pair);
+console.log('Same-page variants: two exact offers in one response; immutable identities, no inferred or inline-shadow price publication.');
