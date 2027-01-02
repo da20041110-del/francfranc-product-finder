@@ -6,6 +6,8 @@ import { stage, verifiedRecord } from './stage-verified-catalog-additions.mjs';
 import { evaluate, validPos } from './storage-size-core.mjs';
 import {exactVariantOffers,shadowVariantOffers,validateVariantOffer} from './catalog-incremental-variant-price.mjs';
 
+import {priceOnlyOffer} from './catalog-incremental-price-only.mjs';
+
 export const ORIGIN='https://francfranc.com';
 export const PAGE_LIMIT=48;
 export const SITE_REQUEST_LIMIT=64; // sitemap, product, and official images combined
@@ -137,6 +139,13 @@ export async function collect({state,base,features,baseCommit,request,parse,pric
   const report={pages:0,sizeTargetPages:0,sizeOnlyPages:0,requests:0,stop:'',deferredImages:0,sitemapReads:0,sitemapPending:0,sitemapComplete:false,...(night?{variantPricePages:0}:{})};
   const sizeRows=new Map(),candidates=[],addFeatures={},seenNewCodes=new Set(),usedImages=new Set(Object.keys(features.features));
   const prices=[],priceChecks=[],variantOffers=[],shadowOffers=new Map();
+  const shadowPriceOnly=new Map();
+  let shadowPriceOnlyErrors=0;
+  function countPriceOnly(html,p,old){
+    try{const candidate=priceOnlyOffer(html,p,old,features,Date.parse(base.generatedAt),now()+1);
+      if(candidate)shadowPriceOnly.set(p.itemCode,{changed:String(old.price)!==candidate.price,title:old.title!==p.title,image:old.image!==p.image});
+    }catch{shadowPriceOnlyErrors++;/* Diagnostics must not stop normal collection. */}
+  }
   const pageLimit=night?.pageLimit??PAGE_LIMIT,requestLimit=night?.requestLimit??SITE_REQUEST_LIMIT;
   if(night){assert(start>=night.startedAt&&start-night.startedAt<60000);assert(isDeepStrictEqual(night,nextNightRun(state,night.startedAt)));}
   const byCode=new Map(base.products.map(p=>[p.itemCode,p]));
@@ -258,7 +267,7 @@ export async function collect({state,base,features,baseCommit,request,parse,pric
           if(verifiedRecord(p,Date.parse(base.generatedAt),now()+1)&&p.visibleCodeCandidates?.length===1&&safePriceIdentity(old,p,features)&&priceEvidence(r.text,p)){
             const confirmed={...p,exactOfferPos:p.itemCode};
             if(String(old.price)!==p.price)prices.push(confirmed);else priceChecks.push(confirmed);
-          }
+          }else if(night)countPriceOnly(r.text,p,old);
         }
       }
       continue;
@@ -285,7 +294,7 @@ export async function collect({state,base,features,baseCommit,request,parse,pric
           const confirmed={...p,exactOfferPos:p.itemCode};
           if(String(old.price)!==p.price)prices.push(confirmed);
           else if(night)priceChecks.push(confirmed);
-        }
+        }else if(night)countPriceOnly(r.text,p,old);
       }else if(!seenNewCodes.has(p.itemCode)&&!usedImages.has(p.image)&&/^[1-9]\d{0,6}$/.test(p.price)){
         const image=await get(p.image,'image');
         if(report.stop){state.pending[url]=Math.max(state.blockedUntil,now()+DAY);break;}
@@ -331,6 +340,16 @@ export async function collect({state,base,features,baseCommit,request,parse,pric
     report.samePagePriceVerified=variantOffers.length;
     report.samePagePriceChanged=variantOffers.filter(p=>String(byCode.get(p.pos).price)!==p.price).length;
     report.shadowVariantCandidates=shadowOffers.size;
+    // Aggregate only, never include candidate price or POS in the proof,
+    // publication inputs, or logs. Exclude already-confirmed normal/variant POS.
+    for(const pos of normal)shadowPriceOnly.delete(pos);
+    for(const r of variantOffers)shadowPriceOnly.delete(r.pos);
+    const diagnostic=[...shadowPriceOnly.values()];
+    report.shadowPriceOnlyCandidates=diagnostic.length;
+    report.shadowPriceOnlyErrors=shadowPriceOnlyErrors;
+    report.shadowPriceOnlyChanged=diagnostic.filter(r=>r.changed).length;
+    report.shadowPriceOnlyTitle=diagnostic.filter(r=>r.title).length;
+    report.shadowPriceOnlyImage=diagnostic.filter(r=>r.image).length;
   }
   return {version:1,baseCommit,sourceGeneratedAt,state,bundle,prices,...(night?{night,priceChecks,variantOffers,shadowVariantOffers:[...shadowOffers.values()]}:{}),sizes:[...sizeRows.values()].filter(Boolean),report};
 }

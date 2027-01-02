@@ -195,3 +195,6 @@ const sp=await collect({state:vs,base:variantBase,features,baseCommit:sha,now:()
 assert.equal(sp.report.shadowVariantCandidates,1);assert.equal(sp.report.samePagePriceVerified,0);
 assert.deepEqual(buildRelease(variantBase,features,{rows:[]},sp,sha,time,vs).catalog.products,pair);
 console.log('Same-page variants: two exact offers in one response; immutable identities, no inferred or inline-shadow price publication.');
+
+// Price-only diagnostic uses already-fetched pages; it must never change publication.
+await import('./test-catalog-incremental-price-only.mjs');
